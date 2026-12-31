@@ -28,7 +28,7 @@ tar xzf "$tc/downloads/create-fself-1.2-binaries.tar.gz" -C "$tc/host-bin" --str
 chmod +x "$tc/host-bin/create-fself"
 # PkgTool.Core (linux members of the pinned OpenOrbis toolchain archive)
 dl https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.3/toolchain-llvm-12.zip openorbis-toolchain-v0.5.3-llvm-12.zip 75d1267d1ec29300e9b578d620d7a55fe678a8c0faeaeeb416a67e6d692352d2
-mkdir -p "$tc/_oo"; tar xf "$tc/downloads/openorbis-toolchain-v0.5.3-llvm-12.zip" -C "$tc/_oo"
+mkdir -p "$tc/_oo"; unzip -oq "$tc/downloads/openorbis-toolchain-v0.5.3-llvm-12.zip" -d "$tc/_oo"
 tar tzf "$tc/_oo/toolchain-llvm-12.tar.gz" | grep -i pkgtool | head -20
 members=$(tar tzf "$tc/_oo/toolchain-llvm-12.tar.gz" | grep -E 'bin/linux/(PkgTool\.Core|LibOrbisPkg)' || true)
 echo "PkgTool members: $members"
@@ -37,7 +37,7 @@ chmod +x "$tc/host-bin/PkgTool.Core" || true
 ls -l "$tc/host-bin"
 # create-gp4 from pinned source (system go)
 dl https://github.com/OpenOrbis/create-gp4/archive/bf8e66e9e9bdd92e41e1697893bc8098a151fa24.zip create-gp4-bf8e66e.zip bf089a7c4c301fe93bc1908fd66d35367cd6ac4548dece60096ade3483a06bee
-mkdir -p "$tc/_gp4"; tar xf "$tc/downloads/create-gp4-bf8e66e.zip" -C "$tc/_gp4" --strip-components 1
+mkdir -p "$tc/_gp4"; unzip -oq "$tc/downloads/create-gp4-bf8e66e.zip" -d "$tc/_gp4"; mv "$tc/_gp4"/*/* "$tc/_gp4/" 2>/dev/null || true
 (cd "$tc/_gp4/cmd/create-gp4" && GOTOOLCHAIN=local GOFLAGS=-mod=mod go build -trimpath -o "$tc/host-bin/create-gp4" .)
 # OpenSSL 1.1.1 for PkgTool.Core
 dl https://www.openssl.org/source/openssl-1.1.1w.tar.gz openssl-1.1.1w.tar.gz

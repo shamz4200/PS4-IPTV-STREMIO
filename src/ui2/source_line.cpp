@@ -3,6 +3,7 @@
 
 #include "source_line.h"
 #include "../app/stream_texts.h"
+#include "../app/stream_route.h"
 #include "../core/utf8.h"
 #include "../i18n/i18n.h"
 #include "../player/tracks.h"
@@ -158,7 +159,8 @@ namespace ui2 {
                 return k.a.seeders > 0 ? SourceState{i18n::count("source.row_seeders", k.a.seeders), StateIcon::Peers, Tone::Secondary}
                                        : SourceState{tr("source.row_torrent"), StateIcon::Ask, Tone::Muted};
             }
-            return {tr("source.delivery_direct"), StateIcon::Link, Tone::Muted};
+            // Shamz 1.2.5: the actual route, never a blanket "Direct link" for proxy rows
+            return {streamroute::label(o), StateIcon::Link, Tone::Muted};
         }
 
         std::string names(const std::vector<std::string> &languages) {
@@ -221,6 +223,8 @@ namespace ui2 {
         const sourceinfo::Details d = sourceinfo::detailsOf(o, c, measured, {});
         const std::vector<std::string> brief = split(sourceinfo::rowOf(o, c, measured, false, badge).picture, DOT);
         SourceLine s;
+        s.route = streamroute::label(o);
+        s.addon = o.addon;
         if (!brief.empty() && isResolution(brief[0])) {
             s.resolution = brief[0];
         }

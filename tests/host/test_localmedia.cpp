@@ -493,7 +493,9 @@ TEST(localmedia_usb_probe_sandbox_paths_and_diagnostics) {
     CHECK(localmedia::probeSummary(p).find("mnt/usb2 not-a-folder") != std::string::npos);
     // ... but when the sandbox mount points are visible, an unreadable outside path is not "denied": no drive
     fs::ensureDir(base + "/usb0");
-    CHECK(localmedia::usbHint(localmedia::probeRoots(base)) == localmedia::UsbHint::NoDrive);
+    // root can still read the chmod-000 outside drive, so its hint is None rather than NoDrive
+    CHECK(localmedia::usbHint(localmedia::probeRoots(base))
+          == (root ? localmedia::UsbHint::None : localmedia::UsbHint::NoDrive));
 
     // folder names for the log: printable mount point names only, sorted; others counted, never printed
     touch(base + "/mnt/we ird$name");

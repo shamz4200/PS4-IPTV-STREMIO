@@ -462,8 +462,13 @@ namespace tracks {
                     return t->id;
                 }
             }
+            // Shamz 1.2.5: auto-selected subtitles are English when an English track exists,
+            // ahead of a Spanish (or any) file-default track. Explicit pref above still wins.
+            if (const Track *t = inLanguage("eng")) {
+                return t->id;
+            }
             for (const Track *t: subs) {
-                if (t->isDefault) {
+                if (t->isDefault && !isCommentary(*t)) {
                     return t->id;
                 }
             }
@@ -474,21 +479,41 @@ namespace tracks {
             }
             return subs[0]->id;
         }
-        // Auto: subtitles in your language when the audio is in another one
-        if (!pref.empty() && audio != pref) {
-            if (const Track *t = inLanguage(pref)) {
+        // Shamz 1.2.5: no explicit subtitle language means English. An explicit language still wins.
+        const std::string want = pref.empty() ? "eng" : pref;
+        const bool hasEnglish = inLanguage("eng") != nullptr;
+        // Auto: subtitles in the wanted language when the audio is in another one
+        if (audio != want) {
+            if (const Track *t = inLanguage(want)) {
+                return t->id;
+            }
+            // wanted language missing: English before any file-default fallback
+            if (want != "eng" && hasEnglish && audio != "eng") {
+                return inLanguage("eng")->id;
+            }
+        }
+        // forced parts: English first, then the audio language / untagged
+        for (const Track *t: subs) {
+            if (t->forced && effectiveLanguage(*t) == "eng" && !isCommentary(*t)) {
                 return t->id;
             }
         }
-        // otherwise only what the file asks for: forced parts in the audio language, or a default track
         for (const Track *t: subs) {
             if (t->forced && (audio.empty() || effectiveLanguage(*t) == audio || effectiveLanguage(*t).empty())) {
+                // never let a non-English forced/default track beat an available English track in Auto
+                if (hasEnglish && audio != "eng") {
+                    return inLanguage("eng")->id;
+                }
                 return t->id;
             }
         }
-        for (const Track *t: subs) {
-            if (t->isDefault) {
-                return t->id;
+        // a file-default track only when no English track exists (sensible labelled fallback),
+        // or the audio itself is English and only forced parts were wanted
+        if (!hasEnglish) {
+            for (const Track *t: subs) {
+                if (t->isDefault && !isCommentary(*t)) {
+                    return t->id;
+                }
             }
         }
         return 0;

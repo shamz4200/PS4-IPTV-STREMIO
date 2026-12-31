@@ -1,4 +1,4 @@
 # Shamz edition
 
-PSYOPSOLUTE CINEMA 😶‍🌫️ Aura Farm Entertainment. Working build 1.2.4 for jailbroken PS4/PS5: Direct Stalker single-connection playback and Resume, Live TV, Movies, Series, Start Over. SHA-256 `30f69cc1a347582fa1f80c0d33df8c3683a307cdb357ec6a73681ef1448ab0bc`.
+PSYOPSOLUTE CINEMA 😶‍🌫️ Aura Farm Entertainment. Build 1.2.5 for jailbroken PS4/PS5: Live TV Direct / Proxy Cloady / Proxy Railway route picker, maximum movie/series/TV options, English-first auto subtitles, Direct Stalker single-connection playback and Resume, Movies, Series, Start Over. Package verified. Confirmed working by $shamz, 2026-12-31 23:21 GMT. SHA-256 `d94e3914d412db1b129fd191dee65096a4929c44e51dd6057c28c8ec89b98e6f`.
 ​‌​‌​​‌‌​‌​​‌​​​​‌​​​​​‌​‌​​‌‌​‌​‌​‌‌​‌​​​‌‌‌​​​​​‌‌‌​​​​​‌‌‌​​​​‌‌‌‌‌​​​‌​‌​​​​​‌​‌​​‌‌​‌​‌‌​​‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌‌​‌​​‌‌‌‌​‌​​‌‌​​​‌​‌​‌​‌​‌​‌​‌​​​‌​​​‌​‌​​‌​‌‌​‌​‌​​​​‌‌​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌​‌​‌​​‌‌​‌​‌​​​​​‌​‌‌‌‌‌​​​‌​​​​​‌​‌​‌​‌​‌​‌​‌​​‌​​‌​​​​​‌​​‌​‌‌​‌​‌​​​‌‌​​‌​​​​​‌​‌​‌​​‌​​‌​​‌‌​‌​‌‌‌‌‌​​​‌​‌​‌‌​​​‌‌​‌‌‌​​‌​‌‌​‌​​‌‌​​​‌​​‌​‌‌‌​​​‌‌​​‌​​​‌​‌‌‌​​​‌‌​​‌‌

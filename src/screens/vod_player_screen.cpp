@@ -1911,7 +1911,7 @@ namespace {
                 noteFaultyChoice(list, usable, tracks::chooseSubtitle(list, tracks::SubtitleMode::Always, manualSubLang,
                                                                       audioLang), sid);
             } else {
-                std::string subLang = s.subtitleLanguage.empty() ? s.audioLanguage : s.subtitleLanguage;
+                std::string subLang = s.subtitleLanguage.empty() ? "eng" : s.subtitleLanguage;   // Shamz 1.2.5 English auto subs   // i18n-exempt: track language code
                 sid = tracks::chooseSubtitle(usable, s.subtitleMode, subLang, audioLang);
                 noteFaultyChoice(list, usable, tracks::chooseSubtitle(list, s.subtitleMode, subLang, audioLang), sid);
             }
@@ -1940,10 +1940,7 @@ namespace {
         int chooseStandby(const std::vector<tracks::Track> &list) {
             const Settings s = playSettings();   // §9: the item's source's own preferences
             std::string lang = !manualSubLang.empty() && manualSubLang != "off" ? manualSubLang
-                               : !s.subtitleLanguage.empty() ? s.subtitleLanguage : s.audioLanguage;
-            if (lang.empty()) {
-                lang = i18n::trackLanguage(i18n::language());   // §10: the menu language's track code
-            }
+                               : !s.subtitleLanguage.empty() ? s.subtitleLanguage : "eng";   // Shamz 1.2.5   // i18n-exempt: track language code
             return tracks::chooseSubtitle(usableTracks(list), tracks::SubtitleMode::Always, lang, "");
         }
 

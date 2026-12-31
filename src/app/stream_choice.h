@@ -32,9 +32,8 @@
 
 namespace streamchoice {
 
-    // streams kept for a title, all add-ons together. NEXT4 §8: was 60, which cut every real answer (the owner saw
-    // "60 sources" for every title; Torrentio alone answers up to ~500). Now only a memory bound: 12 add-ons x
-    // StremioService::MAX_STREAM_OPTIONS can exceed it, keepBalanced then decides (and the log says so).
+    // Shamz 1.2.5: maximum options, no arbitrary cap. Kept as a named bound for tests/logs only;
+    // merge() never drops a stream for exceeding it.
     constexpr size_t MAX_OPTIONS = 3000;
 
     // what is remembered about a stream that played (never its address)
@@ -50,6 +49,7 @@ namespace streamchoice {
 
     // the key a stream is remembered by
     std::string keyOf(const sources::StreamOption &o);
+    std::string legacyKeyOf(const sources::StreamOption &o);   // pre-1.2.5 key (no route): remembered rows still match
 
     // the key a hand-picked stream is known by in the player (VodItem::pickedStream): its add-on and keyOf()
     std::string pickKey(const sources::StreamOption &o);
@@ -64,7 +64,7 @@ namespace streamchoice {
         size_t added = 0;        // rows added
         size_t duplicates = 0;   // an address the same add-on already listed (merged)
         size_t shared = 0;       // 1.1.0: an address another add-on also lists (kept as this add-on's own row)
-        size_t dropped = 0;      // over MAX_OPTIONS (keepBalanced): 0 in every answer seen so far
+        size_t dropped = 0;      // Shamz 1.2.5: always 0, nothing is dropped for a cap
     };
 
     MergeCounts merge(std::vector<sources::StreamOption> &all, const std::vector<sources::StreamOption> &found);

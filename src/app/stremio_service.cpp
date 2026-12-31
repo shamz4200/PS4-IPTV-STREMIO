@@ -10,6 +10,7 @@
 #include "favorite_titles.h"
 #include "stream_texts.h"
 #include "stream_choice.h"
+#include "stream_route.h"
 #include "../iptv/archive_org.h"
 #include "../iptv/stream_quality.h"
 #include "../i18n/i18n.h"
@@ -341,13 +342,12 @@ size_t StremioService::readOptions(const stremio::Streams &streams, const Addon 
         o.torrent = st.torrent;
         all.push_back(std::move(o));
     }
-    // 1.0.0: over MAX_STREAM_OPTIONS, a share of each resolution (streamchoice::keepBalanced), not the add-on's first
-    const std::vector<size_t> kept = streamchoice::keepBalanced(all, MAX_STREAM_OPTIONS);
-    out.reserve(out.size() + kept.size());
-    for (size_t i: kept) {
-        out.push_back(std::move(all[i]));
+    // Shamz 1.2.5: maximum options. Every playable stream the add-on returned is kept, in its order.
+    out.reserve(out.size() + all.size());
+    for (auto &o: all) {
+        out.push_back(std::move(o));
     }
-    return all.size() - kept.size();
+    return 0;
 }
 
 std::vector<StremioService::Member> StremioService::members(const Profile &session) const {
@@ -962,52 +962,96 @@ CancelToken StremioService::loadLive(const Profile &profile, const std::string &
 
 CancelToken StremioService::resolveLive(const Profile &profile, const LiveChannel &channel,
                                         sources::LinkCallback callback) {
+    // Shamz 1.2.5: every playable route from every add-on answering stream for this channel,
+    // asked in parallel (zap must not wait on add-ons one after another). The player picks the
+    // remembered route (Options > Stream route) or the first; nothing is hidden.
+    struct Answer {
+        std::vector<sources::StreamOption> options;
+        std::string error;
+    };
+    struct Shared {
+        std::vector<Answer> answers;
+        size_t pending = 0;
+    };
+    std::vector<Member> list;
+    for (const auto &m: members(profile)) {
+        if (!m.subtitlesRole) list.push_back(m);
+    }
+    auto shared = std::make_shared<Shared>();
+    shared->answers.resize(list.size());
+    shared->pending = list.size();
     auto out = std::make_shared<sources::LinkOutcome>();
-    std::vector<Member> list = members(profile);
+    CancelToken parent;
     std::shared_ptr<Manifests> known = manifests;
     std::string cmd = channel.cmd;
-    return jobs.submit(JobPriority::High, "stremio live stream", [=](const CancelToken &token) {
-        // cmd = "stremio-live\t<type>\t<meta id>"
-        size_t t1 = cmd.find('\t');
-        size_t t2 = t1 == std::string::npos ? std::string::npos : cmd.find('\t', t1 + 1);
-        if (t2 == std::string::npos) {
-            out->message = i18n::tr("stremio.no_stream");
-            return;
-        }
-        std::string type = cmd.substr(t1 + 1, t2 - t1 - 1);
-        std::string metaId = cmd.substr(t2 + 1);
+    auto finish = [shared, out, callback]() {
         std::string firstError;
-        for (const auto &m: list) {
-            if (m.subtitlesRole || token.canceled()) {
-                continue;
-            }
-            std::string err;
-            std::shared_ptr<const Addon> a = manifestOf(*known, m.manifestUrl, token, &err);
-            if (!a || !stremio::answers(a->manifest, "stream", type, metaId)) {
-                continue;
-            }
-            http::Response r = fetch(stremio::streamUrl(a->base, type, metaId), token, 45000);
-            stremio::Streams streams;
-            if (!r.ok() || !stremio::parseStreams(r.body, streams)) {
-                firstError = firstError.empty() ? (r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r))
-                                                : firstError;
-                continue;
-            }
-            for (const auto &st: streams.playable) {
-                if (st.isTorrent() || st.url.empty()) {
-                    continue;
-                }
-                out->ok = true;
-                out->url = st.url;
-                out->userAgent = st.userAgent;
-                out->headers = st.headers;
+        for (auto &a: shared->answers) {
+            if (firstError.empty()) firstError = a.error;
+            streamchoice::merge(out->options, a.options);   // exact repeats only; route variants kept
+        }
+        // Live TV plays addresses, not torrents: torrent rows are not live routes here.
+        out->options.erase(std::remove_if(out->options.begin(), out->options.end(),
+                                          [](const sources::StreamOption &o) { return o.isTorrent() || o.url.empty(); }),
+                           out->options.end());
+        streamroute::sortForLive(out->options);   // Direct, Proxy Cloady, Proxy Railway; stable, none hidden
+        if (!out->options.empty()) {
+            out->ok = true;
+            out->chosen = 0;
+            const sources::StreamOption &o = out->options[0];
+            out->url = o.url;
+            out->userAgent = o.userAgent;
+            out->headers = o.headers;
+            out->subtitles = o.subtitles;
+            out->filename = o.filename;
+            out->videoSize = o.videoSize;
+            out->videoHash = o.videoHash;
+            LOG_I("stremio", "live routes: %zu option(s) from %zu add-on(s)", out->options.size(),
+                  shared->answers.size());
+        } else {
+            out->message = firstError.empty() ? i18n::tr("stremio.no_stream") : firstError;
+        }
+        callback(*out);
+    };
+    if (list.empty()) {
+        jobs.submit(JobPriority::High, "stremio live stream", [](const CancelToken &) {}, [parent, finish]() {
+            if (!parent.canceled()) finish();
+        });
+        return parent;
+    }
+    for (size_t k = 0; k < list.size(); k++) {
+        Member m = list[k];
+        auto mine = std::make_shared<Answer>();
+        jobs.submit(JobPriority::High, "stremio live stream",
+                    [mine, m, known, parent, cmd](const CancelToken &) {
+            size_t t1 = cmd.find('\t');
+            size_t t2 = t1 == std::string::npos ? std::string::npos : cmd.find('\t', t1 + 1);
+            if (t2 == std::string::npos) {
+                mine->error = i18n::tr("stremio.no_stream");
                 return;
             }
-        }
-        out->message = firstError.empty() ? i18n::tr("stremio.no_stream") : firstError;
-    }, [out, callback]() {
-        callback(*out);
-    });
+            std::string type = cmd.substr(t1 + 1, t2 - t1 - 1);
+            std::string metaId = cmd.substr(t2 + 1);
+            std::string err;
+            std::shared_ptr<const Addon> a = manifestOf(*known, m.manifestUrl, parent, &err);
+            if (parent.canceled()) return;
+            if (!a || !stremio::answers(a->manifest, "stream", type, metaId)) {
+                return;   // not an add-on for this channel: no error, no rows
+            }
+            http::Response r = fetch(stremio::streamUrl(a->base, type, metaId), parent, 45000);
+            stremio::Streams streams;
+            if (!r.ok() || !stremio::parseStreams(r.body, streams)) {
+                mine->error = r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r);
+                return;
+            }
+            readOptions(streams, *a, addonName(*a, m), mine->options);
+        }, [parent, shared, mine, k, finish]() {
+            if (parent.canceled()) return;
+            shared->answers[k] = std::move(*mine);
+            if (--shared->pending == 0) finish();
+        });
+    }
+    return parent;
 }
 
 CancelToken StremioService::loadMovies(const Profile &profile, const std::string &dataDir, sources::Source source,

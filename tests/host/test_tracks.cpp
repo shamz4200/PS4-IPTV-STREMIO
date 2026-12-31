@@ -113,13 +113,13 @@ TEST(track_subtitle_policy) {
     CHECK_EQ(chooseSubtitle(t, SubtitleMode::Auto, "", "eng"), 0);
     // On when available
     CHECK_EQ(chooseSubtitle(t, SubtitleMode::Always, "deu", "tur"), 3);
-    CHECK_EQ(chooseSubtitle(t, SubtitleMode::Always, "", "tur"), 1);
-    CHECK_EQ(chooseSubtitle(t, SubtitleMode::Always, "spa", "tur"), 1);   // not available: first
+    CHECK_EQ(chooseSubtitle(t, SubtitleMode::Always, "", "tur"), 2);   // Shamz: auto subs English
+    CHECK_EQ(chooseSubtitle(t, SubtitleMode::Always, "spa", "tur"), 2);   // unavailable: English next
     // forced / default flags
     std::vector<Track> f = {sub(1, "eng", "", false, true), sub(2, "eng", ""), sub(3, "tur", "", true)};
     CHECK_EQ(chooseSubtitle(f, SubtitleMode::Auto, "", "eng"), 1);         // forced parts of the audio language
     CHECK_EQ(chooseSubtitle(f, SubtitleMode::Auto, "eng", "tur"), 2);      // full track preferred over forced
-    CHECK_EQ(chooseSubtitle(f, SubtitleMode::Always, "", "tur"), 3);       // the default one
+    CHECK_EQ(chooseSubtitle(f, SubtitleMode::Always, "", "tur"), 2);       // English full beats default
     std::vector<Track> d = {sub(1, "fra", ""), sub(2, "spa", "", true)};
     CHECK_EQ(chooseSubtitle(d, SubtitleMode::Auto, "", "eng"), 2);
     CHECK_EQ(chooseSubtitle({}, SubtitleMode::Always, "tur", "eng"), 0);

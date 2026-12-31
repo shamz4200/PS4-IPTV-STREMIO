@@ -79,6 +79,30 @@ void StreamPrefs::forget(const std::string &itemId) {
     changed |= entries.erase("i:" + itemId) > 0;
 }
 
+std::string StreamPrefs::liveRoute(const std::string &channelId) const {
+    auto it = entries.find("l:" + channelId);
+    if (it == entries.end() || it->second.key.empty()) {
+        return "";
+    }
+    return it->second.addon + "\x1F" + it->second.key;
+}
+
+void StreamPrefs::rememberLive(const std::string &channelId, const std::string &addonId,
+                               const std::string &routeKey, int64_t now) {
+    if (channelId.empty() || channelId.size() > MAX_FIELD || addonId.size() > MAX_FIELD
+        || routeKey.empty() || routeKey.size() > 64) {
+        return;
+    }
+    streamchoice::Remembered r;
+    r.addon = addonId;
+    r.key = routeKey;
+    r.manual = true;
+    r.at = now;
+    entries["l:" + channelId] = r;
+    changed = true;
+    trim();
+}
+
 void StreamPrefs::trim() {
     while (entries.size() > MAX_ENTRIES) {
         auto oldest = entries.begin();
@@ -125,7 +149,8 @@ bool StreamPrefs::deserialize(const std::string &text) {
     legacyOrder = root.has("languagesIgnored");
     for (const auto &m: root["streams"].members()) {
         const json::Value &v = m.second;
-        if ((m.first.compare(0, 2, "i:") != 0 && m.first.compare(0, 2, "s:") != 0) || m.first.size() > MAX_FIELD + 2
+        if ((m.first.compare(0, 2, "i:") != 0 && m.first.compare(0, 2, "s:") != 0
+             && m.first.compare(0, 2, "l:") != 0) || m.first.size() > MAX_FIELD + 2
             || !v.isObject()) {
             continue;
         }

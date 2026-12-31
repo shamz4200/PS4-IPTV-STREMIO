@@ -12,6 +12,8 @@
 #include "../../src/app/stream_texts.h"
 #include "../../src/app/source_info.h"
 #include "../../src/app/stream_choice.h"
+#include "../../src/app/stream_route.h"
+#include "../../src/player/tracks.h"
 #include "../../src/core/json.h"
 #include "../../src/i18n/i18n.h"
 #include "../../src/iptv/archive_org.h"
@@ -244,15 +246,16 @@ TEST(stream_choice_keeps_the_account_layout_and_continues) {
     const streamchoice::MergeCounts n = streamchoice::merge(
             all, {option("http://a/2", "b", "same address as add-on a"), option("http://b/1", "b", "1080p TR Dublaj", "b-dub"),
                   option("http://b/1", "b", "listed twice by the same add-on")});
-    CHECK_EQ(all.size(), (size_t) 4);   // add-on b keeps its own row for a's address; only b's own repeat is merged
-    CHECK(n.added == 2 && n.shared == 1 && n.duplicates == 1 && n.dropped == 0);
+    // Shamz 1.2.5 max options: b's second row has different text, so it is a distinct option, not a duplicate
+    CHECK_EQ(all.size(), (size_t) 5);
+    CHECK(n.added == 3 && n.shared == 1 && n.duplicates == 0 && n.dropped == 0);
     CHECK(all[0].addon == "a" && all[1].addon == "a" && all[2].addon == "b" && all[3].addon == "b");
     CHECK(all[2].url == "http://a/2" && all[2].name == "same address as add-on a");
 
     // the order is the list's: no language, fit or resolution moves a row
     for (const char *audio: {"tur", "eng", ""}) {
         std::vector<size_t> order = streamchoice::order(all, contextFor(audio));
-        CHECK(order.size() == 4 && order[0] == 0 && order[1] == 1 && order[2] == 2 && order[3] == 3);
+        CHECK(order.size() == 5 && order[0] == 0 && order[1] == 1 && order[2] == 2 && order[3] == 3 && order[4] == 4);
     }
     // the console's ranking (the marks only) still knows the dub
     CHECK_EQ(streamchoice::rank(all, contextFor("tur"))[0], (size_t) 3);
@@ -530,4 +533,120 @@ TEST(stremio_search_catalogs_and_binge_groups) {
     CHECK(stremio::parseStreams(R"({"streams":[{"url":"https://h/1.mp4","name":"1080p",
         "behaviorHints":{"bingeGroup":"addon-1080p-web"}}]})", s));
     CHECK(s.playable.size() == 1 && s.playable[0].bingeGroup == "addon-1080p-web");
+}
+
+
+// Shamz 1.2.5 route picker fixtures: Direct / Proxy Railway (incl. legacy "Proxy local") / Proxy Cloady,
+// exact duplicates vs route variants, Dark-like many options, Frog-like rows, live route memory.
+TEST(shamz_route_labels_and_max_options) {
+    auto mk = [](const std::string &url, const std::string &name, const std::string &desc) {
+        sources::StreamOption o;
+        o.url = url; o.addon = "Shamz Stalker"; o.addonId = "shamz.stalker";
+        o.name = name; o.description = desc;
+        return o;
+    };
+    const auto direct = mk("https://provider.example/live/3101.ts", "", "XXX Pink O TV \xC2\xB7 Direct");
+    const auto railway = mk("https://shamz-stalker-addon-production.up.railway.app/stalker-proxy?x=1", "",
+                            "XXX Pink O TV \xC2\xB7 Proxy local");
+    const auto cloady = mk("https://shamz-stalker-addon-npek0hxy-kintsugi888.cloady.io/stalker-proxy?x=1", "",
+                           "XXX Pink O TV \xC2\xB7 Proxy Cloady");
+    CHECK_EQ(streamroute::label(direct), std::string("Direct"));
+    CHECK_EQ(streamroute::label(railway), std::string("Proxy Railway"));   // Proxy local + Railway host
+    CHECK_EQ(streamroute::label(cloady), std::string("Proxy Cloady"));
+    // new add-on shape: name is the route
+    CHECK_EQ(streamroute::label(mk("https://h.example/x", "Proxy Cloady", "The Frog \xC2\xB7 Proxy Cloady")),
+             std::string("Proxy Cloady"));
+    // a title containing the word Direct is not a route marker; plain address is still Direct delivery
+    CHECK_EQ(streamroute::label(mk("https://h.example/x", "Directors Cut 1080p", "")), std::string("Direct"));
+
+    // route variants of one channel/title all survive merge; exact repeat merges once (counted)
+    std::vector<sources::StreamOption> all;
+    const std::vector<sources::StreamOption> found = {direct, railway, cloady, direct};
+    const streamchoice::MergeCounts n = streamchoice::merge(all, found);
+    CHECK_EQ(found.size(), (size_t) 4);       // before
+    CHECK_EQ(all.size(), (size_t) 3);         // after: only the exact duplicate went
+    CHECK(n.added == 3 && n.duplicates == 1 && n.dropped == 0);
+    // same address, different headers = distinct route variant, kept
+    auto otherHeaders = direct;
+    otherHeaders.headers = {{"User-Agent", "MAG250"}};
+    const streamchoice::MergeCounts n2 = streamchoice::merge(all, {otherHeaders});
+    CHECK_EQ(all.size(), (size_t) 4);
+    CHECK(n2.added == 1 && n2.duplicates == 0);
+
+    // live display order is Direct, Proxy Cloady, Proxy Railway (stable within Direct)
+    streamroute::sortForLive(all);
+    CHECK_EQ(streamroute::label(all[0]), std::string("Direct"));
+    CHECK_EQ(streamroute::label(all[1]), std::string("Direct"));
+    CHECK_EQ(streamroute::label(all[2]), std::string("Proxy Cloady"));
+    CHECK_EQ(streamroute::label(all[3]), std::string("Proxy Railway"));
+    // remembered live route picks Cloady; unknown remembered route falls back to first, hiding nothing
+    CHECK_EQ(streamroute::choose(all, "shamz.stalker\x1Fproxy-cloady"), (size_t) 2);
+    CHECK_EQ(streamroute::choose(all, "shamz.stalker\x1Fproxy-railway"), (size_t) 3);
+    CHECK_EQ(streamroute::choose(all, "gone\x1Fproxy-nope"), (size_t) 0);
+    CHECK_EQ(streamroute::choose(all, ""), (size_t) 0);
+
+    // Dark-like: many options from several add-ons, none capped or collapsed
+    std::vector<sources::StreamOption> dark;
+    for (int a = 0; a < 5; a++) {
+        std::vector<sources::StreamOption> rows;
+        for (int i = 0; i < 400; i++) {
+            auto o = mk("https://h" + std::to_string(a) + ".example/" + std::to_string(i),
+                        std::to_string(720 + (i % 3) * 180) + "p", "Dark S01E01 #" + std::to_string(i));
+            o.addon = "Addon" + std::to_string(a);
+            o.addonId = "org.addon" + std::to_string(a);
+            rows.push_back(o);
+        }
+        const streamchoice::MergeCounts m = streamchoice::merge(dark, rows);
+        CHECK(m.added == 400 && m.dropped == 0);
+    }
+    CHECK_EQ(dark.size(), (size_t) 2000);
+
+    // Frog-like: route variants are distinct remembered keys; legacy key still matches
+    auto frogDirect = mk("https://provider.example/frog.mkv", "", "The Frog \xC2\xB7 Direct");
+    auto frogCloady = mk("https://x.cloady.io/stalker-proxy?y=1", "", "The Frog \xC2\xB7 Proxy Cloady");
+    CHECK(streamchoice::keyOf(frogDirect) != streamchoice::keyOf(frogCloady));
+    streamchoice::Remembered legacy;
+    legacy.addon = frogDirect.addonId;
+    legacy.key = streamchoice::legacyKeyOf(frogDirect);
+    const std::vector<sources::StreamOption> frog = {frogDirect, frogCloady};
+    CHECK_EQ(streamchoice::continuing(frog, &legacy, nullptr), (size_t) 0);
+
+    // live route memory round-trips through the prefs file shape (route key only, no address)
+    StreamPrefs prefs("/nonexistent-shamz-test");
+    prefs.rememberLive("chan-3101", "shamz.stalker", "proxy-cloady", 123);
+    CHECK_EQ(prefs.liveRoute("chan-3101"), std::string("shamz.stalker\x1Fproxy-cloady"));
+    const std::string saved = prefs.serialize();
+    CHECK(saved.find("cloady.io") == std::string::npos && saved.find("http") == std::string::npos);
+    StreamPrefs again("/nonexistent-shamz-test");
+    CHECK(again.deserialize(saved));
+    CHECK_EQ(again.liveRoute("chan-3101"), std::string("shamz.stalker\x1Fproxy-cloady"));
+}
+
+// Shamz 1.2.5 Frog subtitles: Spanish default/forced must not beat available English in auto selection;
+// explicit manual/settings language and Off are preserved; no English = labelled fallback (default track).
+TEST(shamz_english_first_subtitles) {
+    using tracks::SubtitleMode;
+    using tracks::Track;
+    auto sub = [](int id, const std::string &lang, bool def = false, bool forced = false) {
+        Track t; t.id = id; t.kind = tracks::Kind::Subtitle; t.lang = lang; t.codec = "subrip";
+        t.isDefault = def; t.forced = forced; return t;
+    };
+    // Frog-like: ES default first, EN available, Spanish/Korean audio
+    const std::vector<Track> frog = {sub(1, "spa", true), sub(2, "eng"), sub(3, "kor")};
+    CHECK_EQ(tracks::chooseSubtitle(frog, SubtitleMode::Auto, "", "spa"), 2);
+    CHECK_EQ(tracks::chooseSubtitle(frog, SubtitleMode::Always, "", "spa"), 2);
+    CHECK_EQ(tracks::chooseSubtitle(frog, SubtitleMode::Auto, "en", "es"), 2);        // en/es codes
+    CHECK_EQ(tracks::chooseSubtitle(frog, SubtitleMode::Auto, "English", "spa"), 2);  // name form
+    // explicit choice preserved
+    CHECK_EQ(tracks::chooseSubtitle(frog, SubtitleMode::Always, "spa", "eng"), 1);
+    CHECK_EQ(tracks::chooseSubtitle(frog, SubtitleMode::Off, "", "spa"), 0);
+    // English audio: no full English subs forced on, Spanish default not shown
+    CHECK_EQ(tracks::chooseSubtitle(frog, SubtitleMode::Auto, "", "eng"), 0);
+    // forced Spanish + full English, non-English audio: English wins
+    const std::vector<Track> forced = {sub(1, "spa", false, true), sub(2, "eng")};
+    CHECK_EQ(tracks::chooseSubtitle(forced, SubtitleMode::Auto, "", "spa"), 2);
+    // no English: sensible fallback is the file default
+    const std::vector<Track> noEn = {sub(1, "fra"), sub(2, "spa", true)};
+    CHECK_EQ(tracks::chooseSubtitle(noEn, SubtitleMode::Auto, "", "fra"), 2);
+    CHECK_EQ(tracks::chooseSubtitle(noEn, SubtitleMode::Always, "", "fra"), 2);
 }

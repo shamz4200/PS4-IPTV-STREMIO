@@ -181,8 +181,7 @@ public:
     // pressed: once in some minutes, only on an add-on source. No playback address is opened. Every frame
     void restingOn(const iptv::Profile &session, bool episode, const std::string &id, double now);
 
-    // NEXT4 §8: one add-on's playable streams kept (was 60: V7's own limit, not the add-on's). A memory bound only;
-    // over it, keepBalanced keeps a share of each resolution and the log names both counts.
+    // Shamz 1.2.5: no per-add-on stream cap (maximum options). Kept for tally/test shape only.
     static constexpr size_t MAX_STREAM_OPTIONS = 1000;
 
     // Asks the stream's server for its first bytes (or its playlist): available, refused or gone, its size, an

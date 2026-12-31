@@ -8,20 +8,20 @@ Live TV separate from Movies, all Stalker categories through Shamz Stalker, Movi
 
 ## Download
 
-Release **v1.2.4-shamz**: `Shamz-V7-Player-Lite-1.2.4-LiveTV.pkg`
+Release **v1.2.5-shamz**: `Shamz-V7-Player-Lite-1.2.5-LiveTV.pkg`
 
 - Title ID: `IPTV00002` (installs over existing Lite, data preserved)
-- Version: 1.2.4
-- Size: 55,771,136 bytes
-- SHA-256: `30f69cc1a347582fa1f80c0d33df8c3683a307cdb357ec6a73681ef1448ab0bc`
+- Version: 1.2.5
+- Size: 55,836,672 bytes
+- SHA-256: `d94e3914d412db1b129fd191dee65096a4929c44e51dd6057c28c8ec89b98e6f`
 - Install PS4: copy to exFAT USB, GoldHEN Package Installer.
 - Install PS5: jailbreak payload with PS4 fPKG support loaded, then Debug Settings Package Installer.
 
-## What changed in 1.2.4
+## What changed in 1.2.5
 
-Direct Stalker streams (MAG250/KSPlayer profile or Direct title marker) bypass the parallel range reader and play on a single mpv connection with range seek on that connection. That fixes Direct Movies/Series Resume, which provider single-session links killed under parallel connections. Proxy streams keep the same single-connection behaviour. Branding, Live TV, Resume and Start Over from 1.2.3 unchanged.
+Live TV now has an Options > Stream route picker: Direct, Proxy Cloady, Proxy Railway and other playable routes, including from the failure/reconnect screen, with the route remembered per channel. Movies, Series and TV keep maximum source options; only exact duplicates merge, and source rows show the real route and add-on. English auto subtitles win over Spanish forced/default subtitles when English exists, while manual subtitle choice and Off are preserved. Resume, Start Over, next episode, zap, guide, favourites, splash and icon are preserved.
 
-Confirmed working by $shamz on PS4 and PS5, 2026-12-31 (1.2.3 build; same .pkg format both consoles): Live TV, Movies, Series, Resume, Start Over.
+Confirmed working by $shamz, 2026-12-31 23:21 GMT.
 
 Player only: no channels, subscriptions, accounts or content included. Add your own lawful sources.
 

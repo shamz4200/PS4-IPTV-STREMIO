@@ -26,6 +26,8 @@
 #include "common.h"
 #include "../player/hwdec/broker.h"
 #include "../app/live_nav.h"
+#include "../app/stream_route.h"
+#include "../player/tracks.h"
 #include "../core/format.h"
 #include "../iptv/epg.h"
 #include "../player/display.h"
@@ -42,7 +44,7 @@
 #include "../ui2/glass.h"
 #include "../ui2/receive_buffer.h"
 #define POLICY(preset) patience::policy(preset, true)
-#define OPEN(playback, url, format) (playback).open(url, format, withReceiveBuffer(url))
+#define OPEN(playback, url, format) (playback).open(url, format, openOptions(url))
 
 using namespace c2d;
 using namespace iptv;
@@ -185,6 +187,27 @@ namespace {
 
         void handleInput(const InputEvent &e) override {
             lastInput = app.now();
+            // Shamz 1.2.5 Options > Stream route panel takes input first while it is open
+            if (routeOpen) {
+                if (e.button == PadButton::Up && !liveOptions.empty()) {
+                    routeSel = (routeSel + (int) liveOptions.size() - 1) % (int) liveOptions.size();
+                    renderRoutes();
+                } else if (e.button == PadButton::Down && !liveOptions.empty()) {
+                    routeSel = (routeSel + 1) % (int) liveOptions.size();
+                    renderRoutes();
+                } else if (e.button == PadButton::Cross && !e.repeat && !liveOptions.empty()) {
+                    pickRoute((size_t) routeSel);
+                } else if ((e.button == PadButton::Circle || e.button == PadButton::Options) && !e.repeat) {
+                    routeOpen = false;
+                    ui2::show(routePanel, false);
+                    setOverlay(true);
+                }
+                return;
+            }
+            if (e.button == PadButton::Options && !e.repeat && nav.panel() == livenav::Panel::None) {
+                openRoutes();
+                return;
+            }
             // the channel list / group list / guide first (app/live_nav.h); what they do not take is the player's
             livenav::Outcome o = nav.press(e.button, e.repeat, lastInput);
             if (o.handled) {
@@ -308,6 +331,7 @@ namespace {
             ui2::show(info, infoWanted);
             buildDrawer();
             buildGuide();
+            buildRoutes();
             lastInput = app.now();       // the band stays its five seconds
         }
 
@@ -377,11 +401,15 @@ namespace {
                 stage->set(c.name, img);
             }
             screens::Hints h;
+            const std::string routeHint = tr("live.route") + (currentRoute.empty() ? "" : ": " + currentRoute);
             if (fails) {
-                h = {{A::Confirm, tr("player.retry")}, {A::ChannelList, tr("live.channels")}, {A::Back, tr("common.back")}};
+                // Shamz 1.2.5: the failure screen itself offers the route switch (Pink O TV case)
+                h = {{A::Confirm, tr("player.retry")}, {A::Options, routeHint},
+                     {A::ChannelList, tr("live.channels")}, {A::Back, tr("common.back")}};
             } else {
                 h = {{A::Tabs, tr("live.channel")}, {A::ChannelList, tr("live.channels")}, {A::Guide, tr("live.guide")},
-                     {A::Favorite, tr("common.favorite")}, {A::Info, tr("player.info")}, {A::Back, tr("common.back")}};
+                     {A::Options, routeHint}, {A::Favorite, tr("common.favorite")}, {A::Info, tr("player.info")},
+                     {A::Back, tr("common.back")}};
             }
             hints->setHints(h);
             // what goes wrong is said although the band had left
@@ -512,6 +540,11 @@ namespace {
         void startChannel(int i, bool first) {
             index = i;
             historyRecorded = false;
+            liveOptions.clear();
+            liveChosen = 0;
+            currentRoute.clear();
+            routeOpen = false;
+            if (routePanel != nullptr) ui2::show(routePanel, false);
             const Settings &s = app.settings().get();
             if (channel(index).isPlaylist()) {
                 // the playlist's URL is the stream: no alternative format to fall back to
@@ -547,6 +580,12 @@ namespace {
             const LiveChannel &c = channel(index);
             linkToken.cancel();
             if (c.isPlaylist()) {
+                sources::StreamOption only;
+                only.url = c.url;
+                only.addon = c.name;
+                liveOptions = {only};
+                liveChosen = 0;
+                currentRoute = streamroute::label(only);
                 pb.setUserAgent(c.userAgent.empty() ? app.session().profile.userAgent : c.userAgent);
                 OPEN(pb, c.url, playlistFormat(c.url));
             } else if (app.session().profile.isStalker() || app.session().profile.isAddon()) {
@@ -561,9 +600,23 @@ namespace {
                     if (!o.ok) {
                         p.failBeforeOpen(o.message, "create_link failed", true);   // i18n-exempt: technical value
                     } else {
-                        p.setUserAgent(o.userAgent);
-                        p.setRequestHeaders(o.headers);
-                        OPEN(p, o.url, playlistFormat(o.url));
+                        // Shamz 1.2.5: all routes kept; the remembered route for this channel plays,
+                        // else the first. Options > Stream route can switch (fresh links on switch).
+                        liveOptions = o.options;
+                        if (liveOptions.empty()) {
+                            sources::StreamOption only;
+                            only.url = o.url;
+                            only.userAgent = o.userAgent;
+                            only.headers = o.headers;
+                            liveOptions = {only};
+                        }
+                        liveChosen = streamroute::choose(liveOptions, app.streamPrefs().liveRoute(id));
+                        const sources::StreamOption &chosen = liveOptions[liveChosen];
+                        currentRoute = streamroute::label(chosen);
+                        LOG_I("player", "live route %s (%zu option(s))", currentRoute.c_str(), liveOptions.size());
+                        p.setUserAgent(chosen.userAgent);
+                        p.setRequestHeaders(chosen.headers);
+                        OPEN(p, chosen.url, playlistFormat(chosen.url));
                     }
                     refresh(app.now());
                 };
@@ -573,16 +626,104 @@ namespace {
             } else {
                 pb.setUserAgent("");
                 std::string url = xtream::liveUrl(app.session().profile, c.id, format);
+                sources::StreamOption only;
+                only.url = url;
+                only.addon = c.name;
+                liveOptions = {only};
+                liveChosen = 0;
+                currentRoute = streamroute::label(only);
                 OPEN(pb, url, format == "ts" ? "MPEG-TS" : "HLS");
             }
             video->resetFrameStats();
             refresh(app.now());
         }
 
-        static Playback::OpenOptions withReceiveBuffer(const std::string &url) {
+        Playback::OpenOptions openOptions(const std::string &url) {
             Playback::OpenOptions o;
             o.extraLoadOptions = receivebuffer::option(url);
+            // Shamz 1.2.5: Live TV auto subtitles are English when an English track exists
+            // (explicit subtitle language / Off in Settings still wins; audio stays mpv's choice).
+            const Settings s = app.settings().get();
+            const tracks::SubtitleMode mode = s.subtitleMode;
+            const std::string want = s.subtitleLanguage.empty() ? "eng" : s.subtitleLanguage;   // i18n-exempt: track language code
+            o.chooseTracks = [mode, want](const std::vector<tracks::Track> &list) {
+                std::string audioLang;
+                for (const auto &t: list) {
+                    if (t.kind == tracks::Kind::Audio && t.selected) audioLang = tracks::effectiveLanguage(t);
+                }
+                return std::make_pair(-1, tracks::chooseSubtitle(list, mode, want, audioLang));
+            };
             return o;
+        }
+
+        // ---------------------------------------------------------- Shamz 1.2.5 stream route picker
+        void buildRoutes() {
+            routePanel = ui::box(this, FloatRect(1160, 120, 664, 820), theme::surface(), theme::corner());
+            routeTitle = ui::label(routePanel, tr("live.route"), theme::HEADING, 36, 28, ui::Weight::SemiBold,
+                                   theme::textStrong());
+            routeTitle->setMaxWidth(592);
+            routeSub = ui::label(routePanel, "", theme::LABEL, 36, 84, ui::Weight::Regular, theme::textSecondary());
+            routeSub->setMaxWidth(592);
+            for (int i = 0; i < ROUTE_ROWS; i++) {
+                routeRows[i] = ui::label(routePanel, "", theme::BODY, 36, 140 + i * 62, ui::Weight::Regular,
+                                         theme::textPrimary());
+                routeRows[i]->setMaxWidth(592);
+            }
+            routeHint = ui::label(routePanel, "", theme::LABEL, 36, 140 + ROUTE_ROWS * 62 + 12,
+                                  ui::Weight::Regular, theme::textMuted());
+            routeHint->setMaxWidth(592);
+            ui2::show(routePanel, false);
+        }
+
+        void openRoutes() {
+            routeOpen = true;
+            routeSel = (int) liveChosen;
+            ui2::show(routePanel, true);
+            setOverlay(false);
+            renderRoutes();
+        }
+
+        void renderRoutes() {
+            const LiveChannel &c = channel(index);
+            routeTitle->setText(tr("live.route"));
+            routeSub->setText(c.name + (currentRoute.empty() ? "" : "  \xC2\xB7  " + tr("live.route_current", {currentRoute})));
+            const int n = (int) liveOptions.size();
+            int first = 0;
+            if (n > ROUTE_ROWS) {
+                first = std::max(0, std::min(routeSel - ROUTE_ROWS / 2, n - ROUTE_ROWS));
+            }
+            for (int i = 0; i < ROUTE_ROWS; i++) {
+                const int at = first + i;
+                if (at >= n) {
+                    routeRows[i]->setText("");
+                    continue;
+                }
+                const sources::StreamOption &o = liveOptions[(size_t) at];
+                std::string line = (at == routeSel ? "> " : "  ") + streamroute::label(o);
+                if (!o.addon.empty()) line += "  \xC2\xB7  " + o.addon;
+                if ((size_t) at == liveChosen) line += "  \xC2\xB7  " + tr("player.playing");
+                routeRows[i]->setText(line);
+                routeRows[i]->setColor(at == routeSel ? theme::textStrong() : theme::textSecondary());
+                routeRows[i]->setWeight(at == routeSel ? ui::Weight::SemiBold : ui::Weight::Regular);
+            }
+            routeHint->setText(n == 0 ? tr("live.route_waiting")
+                               : tr("live.route_count", {std::to_string(n)}));
+        }
+
+        void pickRoute(size_t at) {
+            if (at >= liveOptions.size()) return;
+            const sources::StreamOption &o = liveOptions[at];
+            // remember per channel (route key only, never an address), then reopen the same
+            // channel so single-use links are minted fresh on the chosen route
+            app.streamPrefs().rememberLive(channel(index).id, o.addonId, streamroute::key(o), clockx::unixNow());
+            std::string err;
+            app.streamPrefs().save(&err);
+            routeOpen = false;
+            ui2::show(routePanel, false);
+            LOG_I("player", "live route picked by hand: %s", streamroute::label(o).c_str());
+            recovery.begin(POLICY(preset), app.settings().get().retryOnStall, !plan.fallback.empty(), app.now());
+            open();
+            setOverlay(true);
         }
 
         patience::Flow flow;        // when data last came
@@ -1038,6 +1179,16 @@ namespace {
         ui::Label *nextTag = nullptr;
         ui::Label *nextLines[3] = {nullptr, nullptr, nullptr};
         epg::Cache::Entry noGuide;          // what a channel without a guide source shows
+        // Shamz 1.2.5 stream routes of the playing channel
+        static constexpr int ROUTE_ROWS = 9;
+        std::vector<sources::StreamOption> liveOptions;
+        size_t liveChosen = 0;
+        std::string currentRoute;
+        bool routeOpen = false;
+        int routeSel = 0;
+        RectangleShape *routePanel = nullptr;
+        ui::Label *routeTitle = nullptr, *routeSub = nullptr, *routeHint = nullptr;
+        ui::Label *routeRows[ROUTE_ROWS] = {};
         bool guideDirty = false;
         double lastGuide = 0;
         std::shared_ptr<bool> guideAlive = std::make_shared<bool>(true);   // guide answers after the screen left

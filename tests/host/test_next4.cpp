@@ -106,13 +106,15 @@ TEST(next4_stremio_merge_counts_and_scale) {
     CHECK(copy < all.size() && all[copy].addon == "two" && all[0].addon == "one");
     CHECK(!all[0].torrent.trackers.empty() && all[0].torrent.trackers.size() == all[copy].torrent.trackers.size());
 
-    // over the total bound: a balanced share stays, the count says how many went
+    // Shamz 1.2.5 maximum options: 3400 in, 3400 kept, none dropped for a cap (before/after counted)
     std::vector<sources::StreamOption> big;
     stremio::Streams c;
     CHECK(stremio::parseStreams(torrentAnswer(3400), c));
-    const streamchoice::MergeCounts n3 = streamchoice::merge(big, options(c, "huge"));
-    CHECK_EQ(big.size(), streamchoice::MAX_OPTIONS);
-    CHECK_EQ(n3.dropped, (size_t) 3400 - streamchoice::MAX_OPTIONS);
+    const std::vector<sources::StreamOption> huge = options(c, "huge");
+    const streamchoice::MergeCounts n3 = streamchoice::merge(big, huge);
+    CHECK_EQ(huge.size(), (size_t) 3400);
+    CHECK_EQ(big.size(), (size_t) 3400);
+    CHECK_EQ(n3.dropped, (size_t) 0);
 
     // the console ranking (the marks) over 1800 streams
     streamchoice::Context ctx;

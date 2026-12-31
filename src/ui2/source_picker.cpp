@@ -150,7 +150,7 @@ namespace {
                 tagText->setColor(mine ? theme::textOnLight() : theme::textPrimary());
                 tag->setFillColor(mine ? theme::plate() : theme::switchOff());
                 head->setMaxWidth(0);
-                head->setText(s.bare ? s.name : s.release);
+                head->setText(s.bare ? (s.route + (s.addon.empty() ? "" : " \xC2\xB7 " + s.addon)) : s.release);
                 const float least = head->getText().empty() ? 0 : std::min(head->width(), s.bare ? 300.0f : 130.0f) + 14;
                 tagText->setMaxWidth(room - least - 20);
                 const float w = std::ceil(tagText->width()) + 20;
@@ -159,14 +159,18 @@ namespace {
             }
             head->setMaxWidth(room);
             head->setPosition(x, head->getPosition().y);
-            head->setText(s.bare ? s.name : s.release);
+            // Shamz 1.2.5 route-first: bare rows lead with the route; stated rows keep resolution/release
+            // and carry route + add-on on the second line (below).
+            head->setText(s.bare ? (s.route + (s.addon.empty() ? "" : " \xC2\xB7 " + s.addon)) : s.release);
             head->setColor(main);
             tag->setPosition(std::round(x + (head->getText().empty() ? 0 : head->width() + 14)), tag->getPosition().y);
             resolution->setText(s.resolution);
             resolution->setColor(main);
             second->setMaxWidth(s.bare ? P::STATE_X - P::RES_X - 16 : P::REL_W);
             second->setPosition(x, second->getPosition().y);
-            second->setText(s.bare ? s.note : s.format);
+            second->setText(s.bare ? (s.name + (s.note.empty() ? "" : " \xC2\xB7 " + s.note))
+                                   : (s.route + (s.addon.empty() ? "" : " \xC2\xB7 " + s.addon)
+                                      + (s.format.empty() ? "" : " \xC2\xB7 " + s.format)));
             second->setColor(s.bare && !focused ? theme::textMuted() : theme::textSecondary());
             audio->setText(s.audio);
             audio->setColor(s.unusable ? theme::textMuted() : focused ? theme::textStrong() : theme::textSecondary());

@@ -505,7 +505,7 @@ TEST(ui2_source_state_never_mixes_cache_delivery_and_answer) {
     CHECK(s.state.icon == StateIcon::Bolt && s.state.tone == Tone::Secondary);
     std::vector<SourceFact> f = sourceFacts(cached, c, nullptr);
     CHECK_EQ(factOf(f, i18n::tr("ui2.f.cache")), i18n::tr("ui2.cache_yes"));
-    CHECK_EQ(factOf(f, i18n::tr("source.f.delivery")), i18n::tr("source.delivery_direct"));   // without the cache's word
+    CHECK_EQ(factOf(f, i18n::tr("source.f.delivery")), std::string("Direct"));   // route-first, without cache word
     CHECK_EQ(factOf(f, i18n::tr("source.f.server")), std::string("(none)"));                  // it was not asked
 
     streamfacts::Check answer;

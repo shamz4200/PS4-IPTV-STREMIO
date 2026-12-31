@@ -386,7 +386,7 @@ namespace screens {
         streamchoice::Context c;
         c.audioLanguage = st.audioLanguage;
         if (st.subtitleMode != tracks::SubtitleMode::Off) {
-            c.subtitleLanguage = st.subtitleLanguage.empty() ? st.audioLanguage : st.subtitleLanguage;
+            c.subtitleLanguage = st.subtitleLanguage.empty() ? "eng" : st.subtitleLanguage;   // Shamz 1.2.5 English auto subs   // i18n-exempt: track language code
         }
         c.subtitlesAlways = st.subtitleMode == tracks::SubtitleMode::Always;
         c.runtimeSeconds = runtimeSeconds;
@@ -492,7 +492,7 @@ namespace screens {
                                     : tr("detail.sources_none", {std::to_string(u.addons.size())});
         }
         const Settings s = app.sourceSettings();
-        std::string subPref = s.subtitleLanguage.empty() ? s.audioLanguage : s.subtitleLanguage;
+        std::string subPref = s.subtitleLanguage.empty() ? "eng" : s.subtitleLanguage;   // Shamz 1.2.5   // i18n-exempt: track language code
         streamchoice::Context context = sourceContext(app, runtimeSeconds);
         // 1.1.0: "best" = the console's suggestion (the Recommended mark), never moved by the viewer's languages
         streamchoice::Context console = context;

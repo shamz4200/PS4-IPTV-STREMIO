@@ -159,8 +159,10 @@ namespace extsubs {
     std::vector<std::string> languageOrder(const std::string &picked, const std::string &subtitleLanguage,
                                            const std::string &audioLanguage, const std::string &uiLanguage) {
         std::vector<std::string> out;
-        for (const std::string &l: {picked == "off" ? std::string() : picked, subtitleLanguage, audioLanguage,
-                                    uiLanguage, std::string("eng")}) {
+        // Shamz 1.2.5: with no picked/explicit subtitle language, English is asked for first.
+        const std::string autoEnglish = picked.empty() && subtitleLanguage.empty() ? "eng" : "";
+        for (const std::string &l: {picked == "off" ? std::string() : picked, subtitleLanguage, autoEnglish,
+                                    audioLanguage, uiLanguage, std::string("eng")}) {
             std::string code = tracks::normalizeLanguage(l);
             if (!code.empty() && std::find(out.begin(), out.end(), code) == out.end()) {
                 out.push_back(code);

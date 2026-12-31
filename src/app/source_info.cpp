@@ -4,6 +4,7 @@
 
 #include "source_info.h"
 #include "stream_texts.h"
+#include "stream_route.h"
 #include "../i18n/i18n.h"
 #include "../player/tracks.h"
 
@@ -640,10 +641,11 @@ namespace sourceinfo {
         if (o.isTorrent()) {
             const std::string peers = a.seeders >= 0 ? i18n::count("source.row_seeders", a.seeders) : "";
             field("source.f.delivery", join({tr("source.torrent"), peers}, TIGHT), Level::Stated, a.seeders == 0);
-        } else if (check != nullptr && check->hls) {
+        } else if (check != nullptr && check->hls && streamroute::classify(o).kind == streamroute::Kind::Direct) {
             field("source.f.delivery", tr("source.delivery_hls"), Level::Checked);
         } else {
-            field("source.f.delivery", tr("source.delivery_direct"), Level::Stated);
+            // Shamz 1.2.5 route-first delivery: Direct / Proxy Railway / Proxy Cloady (+ add-on in details)
+            field("source.f.delivery", streamroute::label(o), Level::Stated);
         }
         if (a.cache != 0) {
             Field &f = d.fields.back();

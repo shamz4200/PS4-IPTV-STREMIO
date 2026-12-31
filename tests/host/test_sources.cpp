@@ -325,7 +325,7 @@ TEST(source_rows_and_details_never_invent) {
     CHECK(fieldOf(d, "source.f.bitrate")->value.empty() && fieldOf(d, "source.f.audio")->value.empty());
     CHECK(fieldOf(d, "source.f.server")->value.empty() && fieldOf(d, "source.f.server")->unknown == i18n::tr("source.not_checked"));
     CHECK(fieldOf(d, "source.f.console")->value.empty());                     // no format stated: no guess
-    CHECK(fieldOf(d, "source.f.delivery")->value == i18n::tr("source.delivery_direct"));
+    CHECK(fieldOf(d, "source.f.delivery")->value == "Direct");   // Shamz 1.2.5 route-first
     CHECK(fieldOf(d, "source.f.my_audio") == nullptr && fieldOf(d, "source.f.my_subtitles") == nullptr);   // no preference
 
     // a release that states a lot; the bitrate is worked out (Estimated), the size Stated

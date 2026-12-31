@@ -37,6 +37,8 @@ namespace ui2 {
 
     struct SourceLine {
         bool bare = false;          // the source states neither resolution nor release: its own words are the row
+        std::string route;          // Shamz 1.2.5 route-first: Direct / Proxy Railway / Proxy Cloady / Proxy <name>
+        std::string addon;          // the add-on/source name, shown with the route
         std::string name, note;     // bare only
         std::string resolution;     // "4K", "1080p", "" = not stated
         std::string release;        // "WEB-DL"

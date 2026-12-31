@@ -3,12 +3,19 @@
 
 #include "stream_choice.h"
 #include "stream_texts.h"
+#include "stream_route.h"
 #include "../torrent/magnet.h"
 #include "../iptv/stream_quality.h"
 
 namespace streamchoice {
 
     std::string keyOf(const sources::StreamOption &o) {
+        // Shamz 1.2.5: the route is part of the identity, so Direct / Proxy Railway / Proxy Cloady
+        // variants of one title are remembered and picked apart (legacy keys still match in continuing()).
+        return quality::streamKey(o.name, o.description, o.filename) + "-" + streamroute::key(o);
+    }
+
+    std::string legacyKeyOf(const sources::StreamOption &o) {
         return quality::streamKey(o.name, o.description, o.filename);
     }
 
@@ -82,7 +89,12 @@ namespace streamchoice {
             std::vector<size_t> &same = at[o.url];
             size_t own = all.size();
             for (size_t i: same) {
-                if (all[i].addonId == o.addonId) {
+                // Shamz 1.2.5 max options: only an exact repeat (address + headers + every
+                // displayed/playback field) merges; route/quality/language variants keep rows.
+                // A torrent repeat still joins trackers/peers (same file, same row identity).
+                if (streamroute::exactDuplicate(all[i], o)
+                    || (o.isTorrent() && all[i].isTorrent() && all[i].addonId == o.addonId
+                        && all[i].name == o.name && all[i].description == o.description)) {
                     own = i;
                 }
             }
@@ -96,20 +108,13 @@ namespace streamchoice {
                 join(all[i], o);
                 join(copy, all[i]);
             }
-            n.shared += same.empty() ? 0 : 1;
+            n.shared += std::any_of(same.begin(), same.end(), [&](size_t i) { return all[i].addonId != o.addonId; }) ? 1 : 0;
             same.push_back(all.size());
             all.push_back(std::move(copy));
             n.added++;
         }
-        if (all.size() > MAX_OPTIONS) {   // 1.0.0: a share of each resolution, not the first ones
-            n.dropped = all.size() - MAX_OPTIONS;
-            std::vector<sources::StreamOption> kept;
-            kept.reserve(MAX_OPTIONS);
-            for (size_t i: keepBalanced(all, MAX_OPTIONS)) {
-                kept.push_back(std::move(all[i]));
-            }
-            all = std::move(kept);
-        }
+        // Shamz 1.2.5: no arbitrary cap. Every playable stream every add-on returned is kept;
+        // n.dropped stays 0 (the field remains for the tally/log shape).
         return n;
     }
 
@@ -207,7 +212,7 @@ namespace streamchoice {
 
     namespace {
         bool sameStream(const sources::StreamOption &o, const Remembered &r) {
-            return !r.key.empty() && o.addonId == r.addon && keyOf(o) == r.key;
+            return !r.key.empty() && o.addonId == r.addon && (keyOf(o) == r.key || legacyKeyOf(o) == r.key);
         }
     }
 
@@ -257,7 +262,8 @@ namespace streamchoice {
             }
         }
         const std::string &chosen = current.empty() ? picked : current;
-        if (!chosen.empty() && (item == nullptr || item->addon + "\x1F" + item->key != chosen)) {
+        if (!chosen.empty() && (item == nullptr || (item->addon + "\x1F" + item->key != chosen
+                                                    && chosen.rfind(item->addon + "\x1F" + item->key + "-", 0) != 0))) {
             return options.size();
         }
         return continuing(options, item, series);

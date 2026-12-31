@@ -39,6 +39,12 @@ public:
     // forgets the hand-picked stream of an item (the details page's "Automatic")
     void forget(const std::string &itemId);
 
+    // Shamz 1.2.5: remembered Live TV route per channel ("<addonId>\x1F<routeKey>", "" = none).
+    // Only the route label key is stored, never an address.
+    std::string liveRoute(const std::string &channelId) const;
+    void rememberLive(const std::string &channelId, const std::string &addonId, const std::string &routeKey,
+                      int64_t now);
+
     // NEXT3 §12: the file still had the old "Best for this console" list (dropped at the next save)
     bool hadLegacyOrder() const { return legacyOrder; }
 

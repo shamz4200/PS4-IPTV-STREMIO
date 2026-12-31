@@ -126,6 +126,7 @@ namespace sources {
         bool ok = false;
         std::string url;
         std::string userAgent;     // for the stream request ("" = the player default)
+        streamfacts::Headers headers;   // Shamz patch: proxyHeaders of a Stremio live stream
         std::string message;       // user-facing error
         std::vector<SubtitleLink> subtitles;   // offered with this stream (empty for most sources)
         // what the source says about the file (a Stremio stream's behaviorHints): sent to subtitle add-ons

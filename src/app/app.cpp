@@ -842,8 +842,8 @@ void App::applyPendingPlaylist() {
 
 void App::applyUserGroups() {
     Session &s = currentSession;
-    if (!s.liveLoaded || !s.profile.hasLive()) {
-        return;
+    if (!s.liveLoaded || !s.profile.hasLive() || s.profile.isAddon()) {
+        return;   // Shamz patch: add-on Live TV keeps its own categories only
     }
     if (s.livePlayers > 0) {
         s.userGroupsPending = true;   // a live player holds indices into the list: after it closes

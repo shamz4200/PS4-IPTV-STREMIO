@@ -1,0 +1,40 @@
+name: Shamz V7 Live TV pkg
+on:
+  workflow_dispatch:
+  push:
+    branches: [shamz-live-tv]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkgconf nasm golang unzip python3
+      - name: Toolchain
+        run: bash scripts/shamz-setup-toolchain-linux.sh
+      - name: Media libs, libtorrent, libsmb2
+        run: |
+          bash scripts/build-media-libs-patched.sh toolchain/media-libs-ps4
+          bash scripts/build-libtorrent.sh
+          bash scripts/build-libsmb2.sh
+      - name: FFmpeg
+        run: |
+          bash scripts/build-ffmpeg-tls.sh --hwdec --hevc-v7 --work-dir="$PWD/build/ffmpeg-v7"
+          ln -s "$PWD/build/ffmpeg-v7/prefix" toolchain/ffmpeg-5.0-tls
+      - name: Release pkg (Lite)
+        env:
+          V7_BUILD_JOBS: "4"
+        run: bash scripts/build-v7-release.sh build/release-shamz "$PWD/build/ffmpeg-v7/prefix" lite
+      - name: Package info
+        run: |
+          ls -lh build/release-shamz/packages/
+          sha256sum build/release-shamz/packages/*.pkg
+          cat build/release-shamz/packages/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shamz-v7-live-tv-pkg
+          path: build/release-shamz/packages/
+          if-no-files-found: error

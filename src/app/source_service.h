@@ -31,9 +31,13 @@ public:
         return p.isStalker() ? stalker.authenticate(p, std::move(cb)) : xtream.authenticate(p, std::move(cb));
     }
 
-    // media servers and add-ons have no Live TV: never asked (the connect screen skips the step)
+    // media servers have no Live TV: never asked (the connect screen skips the step).
+    // Shamz patch: Stremio add-ons' tv/channel catalogs fill Live TV.
     CancelToken loadLive(const iptv::Profile &p, const std::string &dataDir, sources::LiveCallback cb,
                          bool cacheOnly = false) {
+        if (p.isAddon()) {
+            return addon.loadLive(p, dataDir, std::move(cb), cacheOnly);
+        }
         return p.isStalker() ? stalker.loadLive(p, dataDir, std::move(cb), cacheOnly)
                              : xtream.loadLive(p, dataDir, std::move(cb), cacheOnly);
     }
@@ -93,7 +97,11 @@ public:
     // offline: a playlist answers from its saved guide only.
     void loadGuide(const iptv::Profile &p, const iptv::LiveCatalog &live, const iptv::LiveChannel &c, bool offline,
                    sources::GuideCallback cb) {
-        if (p.isPlaylist()) {
+        if (p.isAddon() || p.isMediaServer()) {
+            sources::GuideOutcome o;   // Shamz patch: no guide source for add-on channels
+            o.ok = true;
+            cb(o);
+        } else if (p.isPlaylist()) {
             xmltv.load(p, live, c, offline, std::move(cb));
         } else if (p.isStalker()) {
             stalker.loadShortEpg(p, c.id, std::move(cb));

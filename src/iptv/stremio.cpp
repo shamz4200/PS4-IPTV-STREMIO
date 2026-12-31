@@ -165,7 +165,8 @@ namespace stremio {
             cat.type = c["type"].asString();
             cat.id = c["id"].asString();
             cat.name = c["name"].asString(cat.id);
-            if ((cat.type != "movie" && cat.type != "series") || cat.id.empty()) {
+            if ((cat.type != "movie" && cat.type != "series" && cat.type != "tv" && cat.type != "channel")
+                || cat.id.empty()) {
                 continue;
             }
             bool required = false;
@@ -182,6 +183,17 @@ namespace stremio {
                 bool isRequired = e["isRequired"].asBool(false);
                 cat.pages |= extra == "skip";
                 cat.search |= extra == "search";
+                if (extra == "genre") {
+                    for (const auto &o: e["options"].items()) {
+                        if (o.isString() && !o.asString().empty() && cat.genres.size() < 512) {
+                            cat.genres.push_back(o.asString());
+                        }
+                    }
+                    // a genre catalog lists per genre value: not a blocker when the values are known
+                    if (!cat.genres.empty()) {
+                        isRequired = false;
+                    }
+                }
                 if (isRequired) {
                     (extra == "search" ? searchRequired : required) = true;
                 }
@@ -452,6 +464,82 @@ namespace stremio {
             out.push_back(std::move(x));
         }
         return true;
+    }
+
+    bool parseChannels(const std::string &body, const std::string &category, const std::string &type,
+                       std::vector<iptv::LiveChannel> &out, int &count) {
+        json::Value root;
+        const json::Value *metas = metasOf(body, root);
+        if (metas == nullptr) {
+            return false;
+        }
+        count = (int) metas->size();
+        for (const auto &m: metas->items()) {
+            iptv::LiveChannel x;
+            x.id = m["id"].asString();
+            std::string t = m["type"].asString(type);
+            if (x.id.empty() || (t != type && t != "tv" && t != "channel")) {
+                continue;
+            }
+            x.name = m["name"].asString(x.id);
+            x.categoryId = category;
+            x.icon = m["poster"].asString(m["logo"].asString());
+            x.cmd = "stremio-live\t" + type + "\t" + x.id;
+            out.push_back(std::move(x));
+        }
+        return true;
+    }
+
+    std::string genreCatalogUrl(const std::string &base, const Catalog &c, const std::string &genre, int skip) {
+        std::string extra = "genre=" + url::encode(genre);
+        if (skip > 0) {
+            extra += "&skip=" + std::to_string(skip);
+        }
+        return base + "/catalog/" + url::encode(c.type) + "/" + url::encode(c.id) + "/" + extra + ".json";
+    }
+
+    std::string encodeLive(const std::vector<iptv::Category> &categories,
+                           const std::vector<iptv::LiveChannel> &channels) {
+        json::Value arr = json::Value::makeArray();
+        for (const auto &c: categories) {
+            json::Value o = json::Value::makeObject();
+            o.set("k", json::Value::makeString("c"));
+            o.set("i", json::Value::makeString(c.id));
+            o.set("n", json::Value::makeString(c.name));
+            arr.push(std::move(o));
+        }
+        for (const auto &ch: channels) {
+            json::Value o = json::Value::makeObject();
+            o.set("k", json::Value::makeString("l"));
+            o.set("i", json::Value::makeString(ch.id));
+            o.set("n", json::Value::makeString(ch.name));
+            o.set("c", json::Value::makeString(ch.categoryId));
+            o.set("p", json::Value::makeString(ch.icon));
+            o.set("x", json::Value::makeString(ch.cmd));
+            arr.push(std::move(o));
+        }
+        return json::write(arr, false);
+    }
+
+    bool decodeLive(const std::string &text, std::vector<iptv::Category> &categories,
+                    std::vector<iptv::LiveChannel> &channels) {
+        categories.clear();
+        channels.clear();
+        std::string err;
+        return json::forEachObject(text, [&](const json::FlatObject &o) {
+            if (o.get("k") == "c") {
+                categories.push_back({o.get("i"), o.get("n"), ""});
+            } else if (o.get("k") == "l" && !o.get("i").empty()) {
+                iptv::LiveChannel ch;
+                ch.id = o.get("i");
+                ch.name = o.get("n");
+                ch.categoryId = o.get("c");
+                ch.icon = o.get("p");
+                ch.cmd = o.get("x");
+                channels.push_back(std::move(ch));
+            }
+            return true;
+        }, &err);
     }
 
     bool parseMovieMeta(const std::string &body, iptv::MovieInfo &out) {

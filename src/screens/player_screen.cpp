@@ -517,8 +517,8 @@ namespace {
                 // the playlist's URL is the stream: no alternative format to fall back to
                 plan = stability::FormatPlan();
                 plan.first = playlistFormat(channel(index).url) == "HLS" ? "m3u8" : "ts";
-            } else if (app.session().profile.isStalker()) {
-                plan = stability::FormatPlan();   // the portal's link decides the format
+            } else if (app.session().profile.isStalker() || app.session().profile.isAddon()) {
+                plan = stability::FormatPlan();   // the portal's / add-on's link decides the format
                 plan.first = "ts";
             } else {
                 plan = stability::planFormats(formatSetting(app.sourceSettings().streamFormat), app.session().account.outputFormats,
@@ -549,11 +549,11 @@ namespace {
             if (c.isPlaylist()) {
                 pb.setUserAgent(c.userAgent.empty() ? app.session().profile.userAgent : c.userAgent);
                 OPEN(pb, c.url, playlistFormat(c.url));
-            } else if (app.session().profile.isStalker()) {
-                // a fresh single-use address from the portal for every open
+            } else if (app.session().profile.isStalker() || app.session().profile.isAddon()) {
+                // a fresh single-use address from the portal / add-on for every open (Shamz patch: add-ons)
                 pb.prepare("");
                 std::string id = c.id;
-                linkToken = app.stalker().resolveLive(app.session().profile, c, [this, id](const sources::LinkOutcome &o) {
+                auto resolved = [this, id](const sources::LinkOutcome &o) {
                     if (channel(index).id != id) {
                         return;   // zapped meanwhile
                     }
@@ -562,10 +562,14 @@ namespace {
                         p.failBeforeOpen(o.message, "create_link failed", true);   // i18n-exempt: technical value
                     } else {
                         p.setUserAgent(o.userAgent);
+                        p.setRequestHeaders(o.headers);
                         OPEN(p, o.url, playlistFormat(o.url));
                     }
                     refresh(app.now());
-                });
+                };
+                linkToken = app.session().profile.isAddon()
+                                ? app.sources().addons().resolveLive(app.session().profile, c, resolved)
+                                : app.stalker().resolveLive(app.session().profile, c, resolved);
             } else {
                 pb.setUserAgent("");
                 std::string url = xtream::liveUrl(app.session().profile, c.id, format);

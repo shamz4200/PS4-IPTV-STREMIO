@@ -45,11 +45,12 @@ namespace stremio {
     std::string baseOf(const std::string &manifestUrl);
 
     struct Catalog {
-        std::string type;      // "movie" / "series"
+        std::string type;      // "movie" / "series" / "tv" / "channel" (Shamz patch: Live TV)
         std::string id;
         std::string name;
         bool pages = false;    // supports "skip"
         bool search = false;   // answers "search" (searchUrl)
+        std::vector<std::string> genres;   // optional "genre" extra values (Live TV categories)
     };
 
     constexpr size_t MAX_SEARCH_CATALOGS = 8;   // per add-on
@@ -142,6 +143,20 @@ namespace stremio {
     bool parseMovies(const std::string &body, const std::string &categoryId, std::vector<iptv::Movie> &out, int &count);
 
     bool parseSeries(const std::string &body, const std::string &categoryId, std::vector<iptv::Series> &out, int &count);
+
+    // Shamz patch: a tv/channel catalog page -> live channels. `type` is the catalog type ("tv"/"channel");
+    // previews of that type (or no type) are kept, cmd carries "stremio-live\t<type>\t<meta id>" for resolve.
+    bool parseChannels(const std::string &body, const std::string &categoryId, const std::string &type,
+                       std::vector<iptv::LiveChannel> &out, int &count);
+
+    // catalog page for one genre value (extra genre=...), with paging
+    std::string genreCatalogUrl(const std::string &base, const Catalog &catalog, const std::string &genre, int skip);
+
+    // saved Live TV list (categories + channels; no addresses/secrets: cmd is type + meta id only)
+    std::string encodeLive(const std::vector<iptv::Category> &categories,
+                           const std::vector<iptv::LiveChannel> &channels);
+    bool decodeLive(const std::string &text, std::vector<iptv::Category> &categories,
+                    std::vector<iptv::LiveChannel> &channels);
 
     bool parseMovieMeta(const std::string &body, iptv::MovieInfo &out);
 

@@ -25,7 +25,7 @@ _spec.loader.exec_module(vp)
 require, digest, run = vp.require, vp.digest, vp.run
 
 EDITIONS = {
-    "lite": ("V7 Player Lite", "IPTV00002", "assets/icon0.png"),
+    "lite": ("Shamz V7 Player Lite", "IPTV00002", "assets/icon0.png"),
     "premium": ("V7 Player Premium", "IPTV00003", "assets/icon0-premium.png"),
 }
 

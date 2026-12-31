@@ -91,8 +91,9 @@ namespace iptv {
         // Movies and Series sections exist (Xtream, Stalker, media servers)
         bool hasVod() const { return type != SourceType::M3u; }
 
-        // a Live TV section exists (not for media servers and add-ons)
-        bool hasLive() const { return type != SourceType::Jellyfin && type != SourceType::Stremio; }
+        // a Live TV section exists (not for media servers; Stremio add-ons may offer tv/channel catalogs,
+        // Shamz patch: those fill the Live TV section, empty when no add-on offers one)
+        bool hasLive() const { return type != SourceType::Jellyfin; }
 
         // offline downloads: Xtream only (a playlist has no movies; a portal's links are single-use tokens)
         bool supportsDownloads() const { return type == SourceType::Xtream; }

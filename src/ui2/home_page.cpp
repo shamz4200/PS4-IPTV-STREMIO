@@ -81,7 +81,9 @@ namespace {
 
             std::vector<screens::Section> sections = {screens::Section::Home};
             if (!playlist) sections.push_back(screens::Section::Discover);
-            if (s.profile.hasLive()) sections.push_back(screens::Section::Live);
+            // Shamz patch: an add-on source shows Live TV only when a tv/channel catalog gave channels
+            if (s.profile.hasLive() && (!s.profile.isAddon() || !s.live.channels().empty()))
+                sections.push_back(screens::Section::Live);
             if (!playlist) {
                 sections.push_back(screens::Section::Movies);
                 sections.push_back(screens::Section::Series);

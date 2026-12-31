@@ -798,6 +798,195 @@ CancelToken StremioService::loadCatalog(const Profile &profile, const std::strin
     });
 }
 
+// Shamz patch: Live TV from tv/channel catalogs. Genre values become categories; channels resolve at play time.
+CancelToken StremioService::loadLive(const Profile &profile, const std::string &dataDir,
+                                     sources::LiveCallback callback, bool cacheOnly) {
+    auto out = std::make_shared<sources::LiveOutcome>();
+    std::vector<Member> list = members(profile);
+    std::shared_ptr<Manifests> known = manifests;
+    std::string profileId = profile.id;
+    return jobs.submit(JobPriority::Normal, "stremio live", [=](const CancelToken &token) {
+        CatalogCache cache(dataDir);
+        auto fromSaved = [&]() -> bool {
+            std::string body;
+            CatalogCache::Meta meta;
+            if (cache.load(profileId, CACHE_LIVE, body, meta)
+                && stremio::decodeLive(body, out->categories, out->channels) && !out->channels.empty()) {
+                out->ok = true;
+                out->fromCache = true;
+                out->savedAt = meta.savedAt;
+                return true;
+            }
+            out->categories.clear();
+            out->channels.clear();
+            return false;
+        };
+        if (cacheOnly) {
+            if (!fromSaved()) {
+                out->ok = true;   // no saved Live TV: Movies / Series still open offline
+            }
+            return;
+        }
+        struct Part {
+            std::string addon;
+            std::vector<Category> categories;
+            std::vector<LiveChannel> channels;
+        };
+        std::vector<Part> parts;
+        int failed = 0;
+        std::string firstError;
+        const int MAX_LIVE_CHANNELS = 50000;
+        for (const auto &m: list) {
+            if (m.subtitlesRole || token.canceled()) {
+                continue;
+            }
+            std::string err;
+            std::shared_ptr<const Addon> a = manifestOf(*known, m.manifestUrl, token, &err);
+            if (!a) {
+                failed++;
+                firstError = firstError.empty() ? err : firstError;
+                continue;
+            }
+            Part part;
+            part.addon = addonName(*a, m);
+            const std::string key = m.key.empty() ? m.profileId : m.key;
+            std::unordered_set<std::string> seen;
+            for (const auto &c: a->manifest.catalogs) {
+                if (c.type != "tv" && c.type != "channel") {
+                    continue;
+                }
+                std::vector<std::string> genres = c.genres.empty() ? std::vector<std::string>{""} : c.genres;
+                for (size_t g = 0; g < genres.size(); g++) {
+                    if (token.canceled() || (int) part.channels.size() >= MAX_LIVE_CHANNELS) {
+                        break;
+                    }
+                    const std::string catId = key + "/" + c.type + "/" + c.id + "/g" + std::to_string(g);
+                    bool listed = false;
+                    for (int page = 0, skip = 0; page < 200; page++) {
+                        std::string url = genres[g].empty() ? stremio::catalogUrl(a->base, c, skip)
+                                                            : stremio::genreCatalogUrl(a->base, c, genres[g], skip);
+                        http::Response r = fetch(url, token, 60000);
+                        std::vector<LiveChannel> got;
+                        int count = 0;
+                        if (!r.ok() || !stremio::parseChannels(r.body, catId, c.type, got, count)) {
+                            if (page == 0) {
+                                failed++;
+                                firstError = firstError.empty()
+                                                 ? (r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r))
+                                                 : firstError;
+                            }
+                            break;
+                        }
+                        int added = 0;
+                        for (auto &ch: got) {
+                            std::string metaId = ch.id;
+                            if ((int) part.channels.size() < MAX_LIVE_CHANNELS
+                                && seen.insert(c.type + "/" + metaId).second) {
+                                ch.id = key + "/" + c.type + "/" + metaId;
+                                part.channels.push_back(std::move(ch));
+                                added++;
+                            }
+                        }
+                        if (added > 0 && !listed) {
+                            listed = true;
+                            part.categories.push_back(
+                                {catId, genres[g].empty() ? c.name : genres[g], ""});
+                        }
+                        if (count == 0 || added == 0 || !c.pages) {
+                            break;
+                        }
+                        skip += count;
+                    }
+                }
+            }
+            if (!part.channels.empty()) {
+                parts.push_back(std::move(part));
+            }
+        }
+        if (token.canceled()) {
+            return;
+        }
+        for (auto &part: parts) {
+            for (auto &c: part.categories) {
+                if (parts.size() > 1) {
+                    c.name += "  \xC2\xB7  " + part.addon;
+                }
+                out->categories.push_back(std::move(c));
+            }
+            for (auto &ch: part.channels) {
+                out->channels.push_back(std::move(ch));
+            }
+        }
+        LOG_I("stremio", "live: %zu categories, %zu channels from %zu add-ons (%d failed)",
+              out->categories.size(), out->channels.size(), parts.size(), failed);
+        if (!out->channels.empty()) {
+            out->ok = true;
+            out->savedAt = clockx::unixNow();
+            cache.save(profileId, CACHE_LIVE, stremio::encodeLive(out->categories, out->channels),
+                       out->savedAt, (int) out->channels.size());
+            return;
+        }
+        if (failed > 0 && fromSaved()) {
+            out->message = firstError;
+            return;
+        }
+        out->ok = true;   // no tv/channel catalog: Live TV stays empty, Movies / Series unaffected
+        out->message = failed > 0 ? firstError : "";
+    }, [out, callback]() {
+        callback(*out);
+    });
+}
+
+CancelToken StremioService::resolveLive(const Profile &profile, const LiveChannel &channel,
+                                        sources::LinkCallback callback) {
+    auto out = std::make_shared<sources::LinkOutcome>();
+    std::vector<Member> list = members(profile);
+    std::shared_ptr<Manifests> known = manifests;
+    std::string cmd = channel.cmd;
+    return jobs.submit(JobPriority::High, "stremio live stream", [=](const CancelToken &token) {
+        // cmd = "stremio-live\t<type>\t<meta id>"
+        size_t t1 = cmd.find('\t');
+        size_t t2 = t1 == std::string::npos ? std::string::npos : cmd.find('\t', t1 + 1);
+        if (t2 == std::string::npos) {
+            out->message = i18n::tr("stremio.no_stream");
+            return;
+        }
+        std::string type = cmd.substr(t1 + 1, t2 - t1 - 1);
+        std::string metaId = cmd.substr(t2 + 1);
+        std::string firstError;
+        for (const auto &m: list) {
+            if (m.subtitlesRole || token.canceled()) {
+                continue;
+            }
+            std::string err;
+            std::shared_ptr<const Addon> a = manifestOf(*known, m.manifestUrl, token, &err);
+            if (!a || !stremio::answers(a->manifest, "stream", type, metaId)) {
+                continue;
+            }
+            http::Response r = fetch(stremio::streamUrl(a->base, type, metaId), token, 45000);
+            stremio::Streams streams;
+            if (!r.ok() || !stremio::parseStreams(r.body, streams)) {
+                firstError = firstError.empty() ? (r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r))
+                                                : firstError;
+                continue;
+            }
+            for (const auto &st: streams.playable) {
+                if (st.isTorrent() || st.url.empty()) {
+                    continue;
+                }
+                out->ok = true;
+                out->url = st.url;
+                out->userAgent = st.userAgent;
+                out->headers = st.headers;
+                return;
+            }
+        }
+        out->message = firstError.empty() ? i18n::tr("stremio.no_stream") : firstError;
+    }, [out, callback]() {
+        callback(*out);
+    });
+}
+
 CancelToken StremioService::loadMovies(const Profile &profile, const std::string &dataDir, sources::Source source,
                                        std::function<void(sources::MoviesOutcome &)> callback) {
     return loadCatalog<MovieCatalog, Movie>(profile, dataDir, source, true, std::move(callback));

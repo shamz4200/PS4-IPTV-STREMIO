@@ -45,6 +45,7 @@ public:
 
     static constexpr const char *CACHE_MOVIES = "stremio_movies";
     static constexpr const char *CACHE_SERIES = "stremio_series";
+    static constexpr const char *CACHE_LIVE = "stremio_live";   // Shamz patch: tv/channel catalogs
     // NEXT4 §8: 40 (was 12, catalog-only add-ons counted too: an account's 13th add-on, e.g. its torrent add-on after
     // a dozen catalogs, was never asked). NATIVE6: 100, what the account's collection keeps (hub::HubData::MAX_ADDONS):
     // nothing is left out before what an add-on offers is looked at. A title's sources ask every add-on whose manifest
@@ -91,6 +92,16 @@ public:
     // offers catalogs, details or streams for films / series. An old add-on source: reads its manifest; ok when the
     // add-on is valid (catalogs, details, streams or subtitles: NG27 wrongly refused one without streams, Cinemeta).
     CancelToken authenticate(const iptv::Profile &profile, sources::AuthCallback callback);
+
+    // Shamz patch: Live TV from tv/channel catalogs (genre values become categories); ok with no channels
+    // when no add-on offers one. cacheOnly: the saved list only (offline).
+    CancelToken loadLive(const iptv::Profile &profile, const std::string &dataDir, sources::LiveCallback callback,
+                         bool cacheOnly = false);
+
+    // Shamz patch: one live channel's playable address, asked of the add-ons answering stream for its
+    // type/id at play time (channel.cmd = "stremio-live\t<type>\t<meta id>")
+    CancelToken resolveLive(const iptv::Profile &profile, const iptv::LiveChannel &channel,
+                            sources::LinkCallback callback);
 
     CancelToken loadMovies(const iptv::Profile &profile, const std::string &dataDir, sources::Source source,
                            std::function<void(sources::MoviesOutcome &)> callback);

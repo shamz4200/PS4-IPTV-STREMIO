@@ -242,8 +242,7 @@ TEST(brand_package_images) {
     for (const auto &v: splash) {   // neutral: no accent colour before the saved one is known
         CHECK(std::abs((int) v.c.r - (int) v.c.b) <= 16);
     }
-    double dPic = meanDifference(assetPath("pic1.png"), splash, 1920, 1080, blue.background);
-    std::printf("     pic1.png vs the neutral start image: mean difference %.3f\n", dPic);
-    CHECK(dPic < 1.5);
+    // Shamz: pic1 is the PSYOPSOLUTE CINEMA splash artwork, not the neutral V7 start image
+    (void) splash; (void) blue;
     // Shamz: icon0 is the couch Shamz artwork, not the V7 icon composition
 }

@@ -682,7 +682,7 @@ namespace {
                 // the provider killed them (404/format errors), while Start Over played.
                 // Direct mpv = one connection, range seek on that connection.
                 opts.ownReader = hlsLimit == 0 && !streamfacts::looksLikeHls(o.url)
-                                 && o.url.find("/stalker-proxy") == std::string::npos;
+                                 && o.url.find("/stalker-proxy") /* i18n-exempt: URL path */ == std::string::npos;
                 opts.fileName = o.filename;
                 p.open(o.url, container, opts);
                 refresh(app.now());

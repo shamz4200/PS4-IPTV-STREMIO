@@ -1,4 +1,4 @@
 # Shamz edition
 
-PSYOPSOLUTE CINEMA 😶‍🌫️ Aura Farm Entertainment. Working build 1.2.3 for jailbroken PS4/PS5, confirmed working on PS4 and PS5 by $shamz, 2026-12-31.
+PSYOPSOLUTE CINEMA 😶‍🌫️ Aura Farm Entertainment. Working build 1.2.4 for jailbroken PS4/PS5: Direct Stalker single-connection playback and Resume, Live TV, Movies, Series, Start Over. SHA-256 `30f69cc1a347582fa1f80c0d33df8c3683a307cdb357ec6a73681ef1448ab0bc`.
 ​‌​‌​​‌‌​‌​​‌​​​​‌​​​​​‌​‌​​‌‌​‌​‌​‌‌​‌​​​‌‌‌​​​​​‌‌‌​​​​​‌‌‌​​​​‌‌‌‌‌​​​‌​‌​​​​​‌​‌​​‌‌​‌​‌‌​​‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌‌​‌​​‌‌‌‌​‌​​‌‌​​​‌​‌​‌​‌​‌​‌​‌​​​‌​​​‌​‌​​‌​‌‌​‌​‌​​​​‌‌​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌​‌​‌​​‌‌​‌​‌​​​​​‌​‌‌‌‌‌​​​‌​​​​​‌​‌​‌​‌​‌​‌​‌​​‌​​‌​​​​​‌​​‌​‌‌​‌​‌​​​‌‌​​‌​​​​​‌​‌​‌​​‌​​‌​​‌‌​‌​‌‌‌‌‌​​​‌​‌​‌‌​​​‌‌​‌‌‌​​‌​‌‌​‌​​‌‌​​​‌​​‌​‌‌‌​​​‌‌​​‌​​​‌​‌‌‌​​​‌‌​​‌‌

@@ -9,10 +9,13 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
       - name: Host tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y pkgconf nasm golang unzip python3
+          sudo apt-get install -y pkgconf nasm
       - name: Toolchain
         run: bash scripts/shamz-setup-toolchain-linux.sh
       - name: Media libs, libtorrent, libsmb2

@@ -681,8 +681,8 @@ namespace {
                 // range reader opened several proxy connections at the resume seek and
                 // the provider killed them (404/format errors), while Start Over played.
                 // Direct mpv = one connection, range seek on that connection.
-                const bool stalkerDirect = o.userAgent.find("MAG250") != std::string::npos
-                    || o.userAgent == "KSPlayer" || o.description.find("· Direct") != std::string::npos;
+                const bool stalkerDirect = o.userAgent.find("MAG250") /* i18n-exempt: header value */ != std::string::npos
+                    || o.userAgent == "KSPlayer" /* i18n-exempt: header value */ || o.description.find("· Direct") /* i18n-exempt: stream title marker */ != std::string::npos;
                 opts.ownReader = hlsLimit == 0 && !streamfacts::looksLikeHls(o.url) && !stalkerDirect
                                  && o.url.find("/stalker-proxy") /* i18n-exempt: URL path */ == std::string::npos;
                 opts.fileName = o.filename;

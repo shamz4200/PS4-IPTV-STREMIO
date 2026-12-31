@@ -250,9 +250,9 @@ TEST(stremio_hub_addons) {
     CHECK(cinemeta.catalogs && cinemeta.meta && !cinemeta.streams);
     CHECK(hub::active(cinemeta));   // NG27 refused it ("offers no streams"): the defect of the console test
     CHECK(hub::active(d.addons[1]) && d.addons[1].subtitles);
-    CHECK_EQ(hub::unusableReason(d.addons[2]), std::string("stremio.addon_other_content"));
+    CHECK(hub::unusableReason(d.addons[2]).empty());   // Shamz: channel catalogs are Live TV now
     CHECK_EQ(hub::unusableReason(d.addons[3]), std::string("stremio.addon_local_only"));
-    CHECK_EQ(d.activeAddons(12).size(), (size_t) 3);
+    CHECK_EQ(d.activeAddons(12).size(), (size_t) 4);   // Shamz: + channels
     // switched off on the console: kept off through the next sync
     CHECK(d.setEnabled(stremio_api::CINEMETA_URL, false));
     CHECK(d.addConsole("https://console-only.example/manifest.json", STREAMS_MANIFEST));

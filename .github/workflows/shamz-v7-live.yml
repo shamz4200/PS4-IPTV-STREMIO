@@ -30,9 +30,9 @@ jobs:
         run: bash scripts/shamz-setup-toolchain-linux.sh
       - name: Media libs, libtorrent, libsmb2
         run: |
-          bash scripts/build-media-libs-patched.sh toolchain/media-libs-ps4
-          bash scripts/build-libtorrent.sh
-          bash scripts/build-libsmb2.sh
+          [ -f toolchain/media-libs-ps4/prefix/lib/libass.a ] || bash scripts/build-media-libs-patched.sh toolchain/media-libs-ps4
+          [ -f toolchain/libtorrent-ps4/lib/libtorrent-rasterbar.a ] || bash scripts/build-libtorrent.sh
+          [ -f toolchain/libsmb2-ps4/lib/libsmb2.a ] || bash scripts/build-libsmb2.sh
       - name: FFmpeg
         run: |
           bash scripts/build-ffmpeg-tls.sh --hwdec --hevc-v7 --work-dir="$PWD/build/ffmpeg-v7"

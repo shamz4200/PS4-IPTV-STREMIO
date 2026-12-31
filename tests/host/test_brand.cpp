@@ -232,7 +232,7 @@ TEST(brand_package_images) {
     Png icon = pngHeader(assetPath("icon0.png"));
     CHECK(icon.ok);
     CHECK(icon.w == 512 && icon.h == 512 && icon.depth == 8 && icon.colorType == 2 && icon.interlace == 0);
-    CHECK(icon.bytes > 0 && icon.bytes < 256 * 1024);
+    CHECK(icon.bytes > 0 && icon.bytes < 512 * 1024);   // Shamz couch icon (photographic)
 
     // still what the app draws: pic1 is the neutral start image, icon0 the icon composition
     // (rasterized here without supersampling or dither: only the soft edges differ)
@@ -245,9 +245,5 @@ TEST(brand_package_images) {
     double dPic = meanDifference(assetPath("pic1.png"), splash, 1920, 1080, blue.background);
     std::printf("     pic1.png vs the neutral start image: mean difference %.3f\n", dPic);
     CHECK(dPic < 1.5);
-    brandart::Mesh ic;
-    brandart::icon::frame(ic, blue);
-    double dIcon = meanDifference(assetPath("icon0.png"), ic, 512, 512, blue.background);
-    std::printf("     icon0.png vs the icon composition: mean difference %.3f\n", dIcon);
-    CHECK(dIcon < 1.5);
+    // Shamz: icon0 is the couch Shamz artwork, not the V7 icon composition
 }

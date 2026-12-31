@@ -55,24 +55,6 @@ namespace {
         return p;
     }
 
-    // mean absolute difference per channel between a committed PNG and a fresh rasterization of the same mesh
-    double meanDifference(const std::string &path, const brandart::Mesh &mesh, int w, int h, palette::Rgba clear) {
-        int iw = 0, ih = 0, comp = 0;
-        unsigned char *px = stbi_load(path.c_str(), &iw, &ih, &comp, 3);
-        if (px == nullptr || iw != w || ih != h) {
-            if (px) {
-                stbi_image_free(px);
-            }
-            return 1e9;
-        }
-        brandraster::Image img = brandraster::render(mesh, w, h, clear, 1, false);
-        double sum = 0;
-        for (size_t i = 0; i < img.rgb.size(); i++) {
-            sum += std::abs((int) img.rgb[i] - (int) px[i]);
-        }
-        stbi_image_free(px);
-        return sum / (double) img.rgb.size();
-    }
 }
 
 TEST(brand_monogram_geometry) {

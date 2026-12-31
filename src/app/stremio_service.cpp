@@ -113,7 +113,15 @@ namespace {
             bool listed = false;
         };
         std::vector<State> states;
+        // Shamz 1.2.2: skip the Live-TV-as-movie alias (iptv_channels) when this
+        // add-on also offers a real tv/channel catalog: crawling thousands of
+        // channels as movies burned the add-on rate limit for Movies/Series.
+        bool hasLiveCatalog = false;
         for (const auto &c: m.catalogs) {
+            if (c.type == "tv" || c.type == "channel") hasLiveCatalog = true;
+        }
+        for (const auto &c: m.catalogs) {
+            if (hasLiveCatalog && type == "movie" && c.id == "iptv_channels") continue;
             // 1.1.0: a catalog the account hides on its board is not asked
             if (c.type == type && hidden.count(stremio::categoryId(c)) == 0) {
                 states.push_back({&c, stremio::categoryId(c)});
@@ -852,96 +860,65 @@ CancelToken StremioService::loadLive(const Profile &profile, const std::string &
             Part part;
             part.addon = addonName(*a, m);
             const std::string key = m.key.empty() ? m.profileId : m.key;
-            // one task per (catalog, genre): fetched 8 at a time so sign-in does not wait on
-            // a hundred sequential genre requests; merged back in manifest/genre order
-            struct Task {
-                const stremio::Catalog *catalog;
-                std::string genre;
-                std::string catId;
-                std::string catName;
-                std::vector<LiveChannel> channels;
-                bool failed = false;
-                std::string error;
-            };
-            std::vector<Task> tasks;
+            // Shamz 1.2.2: ONE unfiltered paginated fetch per tv/channel catalog.
+            // The old per-genre crawl fired 100+ catalog requests at sign-in and
+            // burned the add-on rate limit, so Movies/Series stream requests then
+            // returned the fake rate-limit stream (404 / format not recognized).
+            // Channel metas carry their category in genres[0]; categories are
+            // rebuilt locally in manifest genre order.
+            std::unordered_set<std::string> seen;
             for (const auto &c: a->manifest.catalogs) {
                 if (c.type != "tv" && c.type != "channel") {
                     continue;
                 }
-                std::vector<std::string> genres = c.genres.empty() ? std::vector<std::string>{""} : c.genres;
-                for (size_t g = 0; g < genres.size(); g++) {
-                    Task t;
-                    t.catalog = &c;
-                    t.genre = genres[g];
-                    t.catId = key + "/" + c.type + "/" + c.id + "/g" + std::to_string(g);
-                    t.catName = genres[g].empty() ? c.name : genres[g];
-                    tasks.push_back(std::move(t));
-                }
-            }
-            std::atomic<size_t> nextTask{0};
-            auto work = [&]() {
-                for (;;) {
-                    size_t i = nextTask.fetch_add(1);
-                    if (i >= tasks.size() || token.canceled()) {
-                        return;
+                std::unordered_map<std::string, std::string> catIdByName;
+                std::vector<std::string> catOrder;
+                auto catIdFor = [&](const std::string &name) -> std::string {
+                    auto it = catIdByName.find(name);
+                    if (it != catIdByName.end()) return it->second;
+                    std::string id = key + "/" + c.type + "/" + c.id + "/g" + std::to_string(catOrder.size());
+                    catIdByName[name] = id;
+                    catOrder.push_back(name);
+                    return id;
+                };
+                // seed order from manifest genres so categories keep portal order
+                for (const auto &g : c.genres) catIdFor(g);
+                size_t before = part.channels.size();
+                for (int page = 0, skip = 0; page < 500; page++) {
+                    if (token.canceled() || (int) part.channels.size() >= MAX_LIVE_CHANNELS) break;
+                    http::Response r = fetch(stremio::catalogUrl(a->base, c, skip), token, 60000);
+                    std::vector<LiveChannel> got;
+                    int count = 0;
+                    if (!r.ok() || !stremio::parseChannels(r.body, "", c.type, got, count)) {
+                        if (page == 0) {
+                            failed++;
+                            firstError = firstError.empty()
+                                             ? (r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r))
+                                             : firstError;
+                        }
+                        break;
                     }
-                    Task &t = tasks[i];
-                    const stremio::Catalog &c = *t.catalog;
-                    std::unordered_set<std::string> seenPage;
-                    for (int page = 0, skip = 0; page < 200; page++) {
-                        std::string url = t.genre.empty() ? stremio::catalogUrl(a->base, c, skip)
-                                                          : stremio::genreCatalogUrl(a->base, c, t.genre, skip);
-                        http::Response r = fetch(url, token, 60000);
-                        std::vector<LiveChannel> got;
-                        int count = 0;
-                        if (!r.ok() || !stremio::parseChannels(r.body, t.catId, c.type, got, count)) {
-                            if (page == 0) {
-                                t.failed = true;
-                                t.error = r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r);
-                            }
-                            break;
+                    int added = 0;
+                    for (auto &ch : got) {
+                        std::string metaId = ch.id;
+                        if ((int) part.channels.size() < MAX_LIVE_CHANNELS
+                            && seen.insert(c.type + "/" + metaId).second) {
+                            std::string name = ch.categoryName.empty() ? c.name : ch.categoryName;
+                            ch.categoryId = catIdFor(name);
+                            ch.id = key + "/" + c.type + "/" + metaId;
+                            part.channels.push_back(std::move(ch));
+                            added++;
                         }
-                        int added = 0;
-                        for (auto &ch: got) {
-                            if (seenPage.insert(ch.id).second) {
-                                t.channels.push_back(std::move(ch));
-                                added++;
-                            }
-                        }
-                        if (count == 0 || added == 0 || !c.pages) {
-                            break;
-                        }
-                        skip += count;
                     }
+                    if (count == 0 || added == 0 || !c.pages) break;
+                    skip += count;
                 }
-            };
-            {
-                std::vector<std::thread> pool;
-                size_t workers = std::min<size_t>(8, tasks.size());
-                for (size_t i = 0; i < workers; i++) {
-                    pool.emplace_back(work);
-                }
-                for (auto &th: pool) {
-                    th.join();
-                }
-            }
-            std::unordered_set<std::string> seen;
-            for (auto &t: tasks) {
-                if (t.failed) {
-                    failed++;
-                    firstError = firstError.empty() ? t.error : firstError;
-                }
-                bool listed = false;
-                for (auto &ch: t.channels) {
-                    std::string metaId = ch.id;
-                    if ((int) part.channels.size() < MAX_LIVE_CHANNELS
-                        && seen.insert(t.catalog->type + "/" + metaId).second) {
-                        ch.id = key + "/" + t.catalog->type + "/" + metaId;
-                        part.channels.push_back(std::move(ch));
-                        if (!listed) {
-                            listed = true;
-                            part.categories.push_back({t.catId, t.catName, ""});
-                        }
+                if (part.channels.size() > before) {
+                    std::unordered_set<std::string> used;
+                    for (size_t i = before; i < part.channels.size(); i++) used.insert(part.channels[i].categoryId);
+                    for (const auto &name : catOrder) {
+                        std::string id = catIdByName[name];
+                        if (used.count(id)) part.categories.push_back({id, name, ""});
                     }
                 }
             }

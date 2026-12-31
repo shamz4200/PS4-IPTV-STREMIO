@@ -389,13 +389,13 @@ TEST(stremio_live_tv_shamz) {
     std::vector<iptv::LiveChannel> ch;
     int n = 0;
     CHECK(stremio::parseChannels(
-            "{\"metas\":[{\"id\":\"st_1\",\"type\":\"tv\",\"name\":\"NBC Miami\",\"poster\":\"https://x/p.png\"},"
+            "{\"metas\":[{\"id\":\"st_1\",\"type\":\"tv\",\"name\":\"NBC Miami\",\"genres\":[\"USA\"],\"poster\":\"https://x/p.png\"},"
             "{\"id\":\"st_2\",\"type\":\"movie\",\"name\":\"Not TV\"},{\"name\":\"no id\"}]}",
             "cat", "tv", ch, n));
     CHECK_EQ(n, 3);
     CHECK_EQ(ch.size(), (size_t) 1);
     if (ch.size() == 1) {
-        CHECK(ch[0].name == "NBC Miami" && ch[0].categoryId == "cat");
+        CHECK(ch[0].name == "NBC Miami" && ch[0].categoryId == "cat" && ch[0].categoryName == "USA");
         CHECK_EQ(ch[0].cmd, std::string("stremio-live\ttv\tst_1"));
     }
     std::vector<iptv::Category> cats;

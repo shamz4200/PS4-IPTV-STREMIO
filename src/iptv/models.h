@@ -124,6 +124,7 @@ namespace iptv {
         std::string id;
         std::string name;
         std::string categoryId;
+        std::string categoryName;   // Shamz: Stremio meta genre, for one-fetch Live TV categorisation
         std::string icon;
         std::string epgId;       // Xtream epg_channel_id / playlist tvg-id
         std::string url;         // playlist channels only ("" for Xtream)

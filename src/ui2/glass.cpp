@@ -9,6 +9,7 @@
 #include "../i18n/i18n.h"
 #include "../player/playback.h"
 #include "../ui/brand_art.h"
+#include "aura_mask.h"
 #include "../ui/widgets.h"
 
 using namespace c2d;
@@ -22,16 +23,20 @@ namespace ui2 {
     }
 
     namespace {
-        // the monogram as one mask, `more` px larger on every side
+        // Shamz: Aura Farm symbol (transparent, text removed) as the loading
+        // mask, replacing the V7 monogram. `more` px larger on every side (rim).
         Ink *monogram(const std::string &key, float more, const Color &colour) {
-            const float s = G::MARK_W / brandart::GRID_W;
-            return new Ink(key, (int) G::MARK_W + 2 * G::EDGE, (int) G::MARK_H + 2 * G::EDGE, [s, more](raster::Canvas &c) {
-                for (const auto &piece: brandart::monogram()) {
-                    std::vector<raster::Point> p;
-                    for (const brandart::Point &q: piece) {
-                        p.push_back({q.x * s + G::EDGE, q.y * s + G::EDGE});
+            return new Ink(key, (int) G::MARK_W + 2 * G::EDGE, (int) G::MARK_H + 2 * G::EDGE, [more](raster::Canvas &c) {
+                const float sx = G::MARK_W / aura::W, sy = G::MARK_H / aura::H;
+                for (int y = 0; y < aura::H; y++) {
+                    int x = 0;
+                    while (x < aura::W) {
+                        if (aura::rows[y][x] != '1') { x++; continue; }
+                        int x0 = x;
+                        while (x < aura::W && aura::rows[y][x] == '1') x++;
+                        c.box(G::EDGE + x0 * sx - more, G::EDGE + y * sy - more,
+                              (x - x0) * sx + 2 * more, sy + 2 * more, 0);
                     }
-                    c.fill(p, 0.6f + more);     // a little over: pieces that touch leave no seam
                 }
             }, colour);
         }

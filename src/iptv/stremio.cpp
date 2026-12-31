@@ -483,6 +483,7 @@ namespace stremio {
             }
             x.name = m["name"].asString(x.id);
             x.categoryId = category;
+            x.categoryName = text(m["genres"], 1);
             x.icon = m["poster"].asString(m["logo"].asString());
             x.cmd = "stremio-live\t" + type + "\t" + x.id;
             out.push_back(std::move(x));

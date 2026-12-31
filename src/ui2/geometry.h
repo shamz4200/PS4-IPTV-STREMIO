@@ -158,9 +158,9 @@ namespace ui2 {
 
     // waiting while the picture stands: the monogram as a glass, in the middle of the picture
     namespace glass {
-        constexpr float MARK_W = 200, MARK_H = 108, WAVE = 3.5f, LOW = 0.07f;
+        constexpr float MARK_W = 150, MARK_H = 150, WAVE = 3.5f, LOW = 0.07f;
         constexpr int EDGE = 6;                     // room for the rim around the mark
-        constexpr float W = 900, H = 170, X = (1920 - W) / 2, Y = 540 - MARK_H / 2 - EDGE - 20, TEXT_Y = 132, TEXT_H = 38, TEXT_PAD = 16;
+        constexpr float W = 900, H = 212, X = (1920 - W) / 2, Y = 540 - MARK_H / 2 - EDGE - 20, TEXT_Y = 174, TEXT_H = 38, TEXT_PAD = 16;
         constexpr double SAYS_AFTER = 4, NOTHING_AFTER = 10;    // s until it says why it takes long; without a byte
     }
 

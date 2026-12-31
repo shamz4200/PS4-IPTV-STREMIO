@@ -9,6 +9,16 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            toolchain
+            external/pplay-reference
+            build/ffmpeg-v7
+          key: shamz-v7-toolchain-v1-${{ hashFiles('scripts/shamz-setup-toolchain-linux.sh','scripts/build-ffmpeg-tls.sh','scripts/build-media-libs-patched.sh','scripts/build-libtorrent.sh','scripts/build-libsmb2.sh') }}
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23'

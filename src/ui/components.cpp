@@ -6,6 +6,7 @@
 #include "components.h"
 #include "icon_shapes.h"
 #include "splash.h"
+#include "aura_mesh.h"
 #include "../ui2/ground.h"
 #include "../ui2/living.h"
 #include "../ui2/shapes.h"
@@ -21,7 +22,8 @@ namespace ui {
         auto *shape = new MeshShape();
         brandart::Mesh mesh;
         // soft edges a little under a pixel wide: crisp at header size, no stair-steps on the slanted strokes
-        brandart::addMonogram(mesh, 0, 0, h, brandart::colorsOf(theme::accentPreset()), 0.9f);
+        const auto cols = brandart::colorsOf(theme::accentPreset());
+        addAuraMark(mesh, 0, 0, h, cols.mid);   // Shamz: Aura flower replaces every menu V7 logo
         shape->set(mesh);
         add(shape);
     }

@@ -39,7 +39,7 @@ namespace ui {
     // (ui/brand_art.h), with soft edges; `height` is the drawn height, the width is height * ASPECT.
     class BrandMark : public c2d::RectangleShape {
     public:
-        static constexpr float ASPECT = brandart::ASPECT;   // width / height
+        static constexpr float ASPECT = 1.0f;   // Shamz Aura flower: square
 
         explicit BrandMark(float height);
     };

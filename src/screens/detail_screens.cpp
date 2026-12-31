@@ -770,6 +770,7 @@ namespace {
     private:
         enum class Action {
             Resume,
+            StartOver,
             Favorite,
             Retry,
             Season
@@ -1373,6 +1374,13 @@ namespace {
                     }
                     return;
                 }
+                case Action::StartOver: {
+                    seriesplan::Action a = plan();
+                    if (a.kind == seriesplan::Kind::Resume) {
+                        playEpisode(a.season, a.episode, false);   // Shamz: from beginning, like Movies
+                    }
+                    return;
+                }
                 case Action::Favorite: {
                     bool on = app.library().toggleFavorite(ContentType::Series, series.seriesId);
                     app.favoriteChanged(ContentType::Series, series.seriesId, on, series.title, series.cover);
@@ -1501,6 +1509,11 @@ namespace {
                 actions[buttonCount] = Action::Resume;
                 buttons[buttonCount]->setIcon(ui::Pict::Play);
                 buttons[buttonCount++]->setText(seriesplan::label(a, *info));
+                if (a.kind == seriesplan::Kind::Resume) {
+                    actions[buttonCount] = Action::StartOver;
+                    buttons[buttonCount]->setIcon(ui::Pict::Restart);
+                    buttons[buttonCount++]->setText(tr("common.start_over"));
+                }
             } else if (!info && !error.empty()) {
                 actions[buttonCount] = Action::Retry;
                 buttons[buttonCount]->setIcon(ui::Pict::Restart);
@@ -1513,7 +1526,7 @@ namespace {
             // sources with downloads only. The third button keeps its place: without a main button (nothing to play) it
             // is not offered
             seasonButton = -1;
-            if (buttonCount == 2 && hasSeasons() && app.session().profile.supportsDownloads()) {
+            if ((buttonCount == 2 || buttonCount == 3) && hasSeasons() && app.session().profile.supportsDownloads()) {
                 seasonButton = buttonCount;
                 actions[buttonCount++] = Action::Season;
                 updateSeasonButton();
@@ -1538,7 +1551,7 @@ namespace {
         ui::Label *title;
         ui::Label *meta;
         ui::Label *plot;
-        static constexpr int MAX_BUTTONS = 3;   // main button, favorite, the season's downloads
+        static constexpr int MAX_BUTTONS = 4;   // main, start over, favorite, season downloads
         ui::Button *buttons[MAX_BUTTONS];
         int seasonButton = -1;   // its index in buttons (-1: not offered)
         Action actions[MAX_BUTTONS] = {Action::Resume, Action::Favorite, Action::Season};

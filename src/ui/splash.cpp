@@ -3,6 +3,7 @@
 
 #include "splash.h"
 #include "theme.h"
+#include "aura_mesh.h"
 #include "../ui2/geometry.h"
 #include "../ui2/motion.h"
 
@@ -43,7 +44,8 @@ namespace ui {
 
     Splash::Splash(const palette::Accent &accent) : colors(brandart::colorsOf(accent)) {
         brandart::splash::background(background, colors);
-        brandart::splash::logo(logo, colors);
+        // Shamz: Aura flower in-app splash (package pic1 is PSYOPSOLUTE CINEMA)
+        addAuraMark(logo, brandart::splash::W / 2 - 145, brandart::splash::LOGO_CY - 145, 290, colors.mid);
         // drawing order of brandart::splash::frame: page, light, monogram, dots
         backgroundShape = new MeshShape();
         wavesShape = new MeshShape();

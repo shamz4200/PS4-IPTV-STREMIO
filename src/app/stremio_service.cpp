@@ -1,4 +1,6 @@
 #include <algorithm>
+#include <atomic>
+#include <thread>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -850,52 +852,96 @@ CancelToken StremioService::loadLive(const Profile &profile, const std::string &
             Part part;
             part.addon = addonName(*a, m);
             const std::string key = m.key.empty() ? m.profileId : m.key;
-            std::unordered_set<std::string> seen;
+            // one task per (catalog, genre): fetched 8 at a time so sign-in does not wait on
+            // a hundred sequential genre requests; merged back in manifest/genre order
+            struct Task {
+                const stremio::Catalog *catalog;
+                std::string genre;
+                std::string catId;
+                std::string catName;
+                std::vector<LiveChannel> channels;
+                bool failed = false;
+                std::string error;
+            };
+            std::vector<Task> tasks;
             for (const auto &c: a->manifest.catalogs) {
                 if (c.type != "tv" && c.type != "channel") {
                     continue;
                 }
                 std::vector<std::string> genres = c.genres.empty() ? std::vector<std::string>{""} : c.genres;
                 for (size_t g = 0; g < genres.size(); g++) {
-                    if (token.canceled() || (int) part.channels.size() >= MAX_LIVE_CHANNELS) {
-                        break;
+                    Task t;
+                    t.catalog = &c;
+                    t.genre = genres[g];
+                    t.catId = key + "/" + c.type + "/" + c.id + "/g" + std::to_string(g);
+                    t.catName = genres[g].empty() ? c.name : genres[g];
+                    tasks.push_back(std::move(t));
+                }
+            }
+            std::atomic<size_t> nextTask{0};
+            auto work = [&]() {
+                for (;;) {
+                    size_t i = nextTask.fetch_add(1);
+                    if (i >= tasks.size() || token.canceled()) {
+                        return;
                     }
-                    const std::string catId = key + "/" + c.type + "/" + c.id + "/g" + std::to_string(g);
-                    bool listed = false;
+                    Task &t = tasks[i];
+                    const stremio::Catalog &c = *t.catalog;
+                    std::unordered_set<std::string> seenPage;
                     for (int page = 0, skip = 0; page < 200; page++) {
-                        std::string url = genres[g].empty() ? stremio::catalogUrl(a->base, c, skip)
-                                                            : stremio::genreCatalogUrl(a->base, c, genres[g], skip);
+                        std::string url = t.genre.empty() ? stremio::catalogUrl(a->base, c, skip)
+                                                          : stremio::genreCatalogUrl(a->base, c, t.genre, skip);
                         http::Response r = fetch(url, token, 60000);
                         std::vector<LiveChannel> got;
                         int count = 0;
-                        if (!r.ok() || !stremio::parseChannels(r.body, catId, c.type, got, count)) {
+                        if (!r.ok() || !stremio::parseChannels(r.body, t.catId, c.type, got, count)) {
                             if (page == 0) {
-                                failed++;
-                                firstError = firstError.empty()
-                                                 ? (r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r))
-                                                 : firstError;
+                                t.failed = true;
+                                t.error = r.ok() ? i18n::tr("stremio.unreadable") : http::describe(r);
                             }
                             break;
                         }
                         int added = 0;
                         for (auto &ch: got) {
-                            std::string metaId = ch.id;
-                            if ((int) part.channels.size() < MAX_LIVE_CHANNELS
-                                && seen.insert(c.type + "/" + metaId).second) {
-                                ch.id = key + "/" + c.type + "/" + metaId;
-                                part.channels.push_back(std::move(ch));
+                            if (seenPage.insert(ch.id).second) {
+                                t.channels.push_back(std::move(ch));
                                 added++;
                             }
-                        }
-                        if (added > 0 && !listed) {
-                            listed = true;
-                            part.categories.push_back(
-                                {catId, genres[g].empty() ? c.name : genres[g], ""});
                         }
                         if (count == 0 || added == 0 || !c.pages) {
                             break;
                         }
                         skip += count;
+                    }
+                }
+            };
+            {
+                std::vector<std::thread> pool;
+                size_t workers = std::min<size_t>(8, tasks.size());
+                for (size_t i = 0; i < workers; i++) {
+                    pool.emplace_back(work);
+                }
+                for (auto &th: pool) {
+                    th.join();
+                }
+            }
+            std::unordered_set<std::string> seen;
+            for (auto &t: tasks) {
+                if (t.failed) {
+                    failed++;
+                    firstError = firstError.empty() ? t.error : firstError;
+                }
+                bool listed = false;
+                for (auto &ch: t.channels) {
+                    std::string metaId = ch.id;
+                    if ((int) part.channels.size() < MAX_LIVE_CHANNELS
+                        && seen.insert(t.catalog->type + "/" + metaId).second) {
+                        ch.id = key + "/" + t.catalog->type + "/" + metaId;
+                        part.channels.push_back(std::move(ch));
+                        if (!listed) {
+                            listed = true;
+                            part.categories.push_back({t.catId, t.catName, ""});
+                        }
                     }
                 }
             }

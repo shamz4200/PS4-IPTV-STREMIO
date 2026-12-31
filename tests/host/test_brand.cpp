@@ -228,7 +228,7 @@ TEST(brand_package_images) {
     Png pic = pngHeader(assetPath("pic1.png"));
     CHECK(pic.ok);
     CHECK(pic.w == 1920 && pic.h == 1080 && pic.depth == 8 && pic.colorType == 2 && pic.interlace == 0);
-    CHECK(pic.bytes > 0 && pic.bytes < 1024 * 1024);
+    CHECK(pic.bytes > 0 && pic.bytes < 2 * 1024 * 1024);   // Shamz photographic splash
     Png icon = pngHeader(assetPath("icon0.png"));
     CHECK(icon.ok);
     CHECK(icon.w == 512 && icon.h == 512 && icon.depth == 8 && icon.colorType == 2 && icon.interlace == 0);

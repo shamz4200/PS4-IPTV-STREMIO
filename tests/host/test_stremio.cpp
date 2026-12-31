@@ -50,8 +50,8 @@ TEST(stremio_addresses_and_manifest) {
             "{\"type\":\"tv\",\"id\":\"channels\",\"name\":\"TV\"}]}", m));
     CHECK(m.id == "org.example.addon" && m.name == "Example" && m.version == "1.2.0" && m.meta && m.stream);
     CHECK(!m.configurationRequired);
-    CHECK_EQ(m.catalogs.size(), (size_t) 2);   // top, shows (search / required genre / tv left out)
-    if (m.catalogs.size() == 2) {
+    CHECK_EQ(m.catalogs.size(), (size_t) 3);   // top, shows, channels (search / required genre left out; Shamz: tv kept)
+    if (m.catalogs.size() == 3) {
         CHECK(m.catalogs[0].id == "top" && m.catalogs[0].pages && m.catalogs[0].type == "movie");
         CHECK(m.catalogs[1].id == "shows" && m.catalogs[1].pages && m.catalogs[1].name == "shows");
         CHECK_EQ(stremio::catalogUrl("https://a.example.com", m.catalogs[0], 0),
@@ -75,7 +75,7 @@ TEST(stremio_addresses_and_manifest) {
     CHECK(iptv::sourceTypeFromKey("stremio", t) && t == iptv::SourceType::Stremio);
     iptv::Profile p;
     p.type = iptv::SourceType::Stremio;
-    CHECK(p.isAddon() && p.isNewerType() && p.hasVod() && !p.hasLive() && !p.supportsDownloads());
+    CHECK(p.isAddon() && p.isNewerType() && p.hasVod() && p.hasLive() && !p.supportsDownloads());   // Shamz: Live TV
 }
 
 TEST(stremio_catalogs_metas_streams) {
@@ -369,4 +369,41 @@ TEST(stremio_poster_fallback) {
                                "movie/top", got, count));
     CHECK(got.size() == 2 && got[0].icon == "https://images.metahub.space/poster/medium/tt0111161/img"
           && got[1].icon == "https://x.example/b.jpg");
+}
+
+TEST(stremio_live_tv_shamz) {
+    stremio::Manifest m;
+    CHECK(stremio::parseManifest(
+            "{\"id\":\"shamz\",\"name\":\"Shamz Stalker\",\"resources\":[\"catalog\",\"stream\",\"meta\"],"
+            "\"types\":[\"tv\",\"movie\",\"series\"],\"catalogs\":["
+            "{\"type\":\"tv\",\"id\":\"nexotv_live_all\",\"name\":\"Shamz Stalker\",\"extra\":["
+            "{\"name\":\"genre\",\"options\":[\"USA\",\"UK & Ireland\"]},{\"name\":\"skip\"}]},"
+            "{\"type\":\"movie\",\"id\":\"iptv_movies\",\"extra\":[{\"name\":\"skip\"}]}]}", m));
+    CHECK_EQ(m.catalogs.size(), (size_t) 2);
+    if (m.catalogs.size() == 2) {
+        CHECK(m.catalogs[0].type == "tv" && m.catalogs[0].pages);
+        CHECK_EQ(m.catalogs[0].genres.size(), (size_t) 2);
+        CHECK_EQ(stremio::genreCatalogUrl("https://h/cfg", m.catalogs[0], "UK & Ireland", 100),
+                 std::string("https://h/cfg/catalog/tv/nexotv_live_all/genre=UK%20%26%20Ireland&skip=100.json"));
+    }
+    std::vector<iptv::LiveChannel> ch;
+    int n = 0;
+    CHECK(stremio::parseChannels(
+            "{\"metas\":[{\"id\":\"st_1\",\"type\":\"tv\",\"name\":\"NBC Miami\",\"poster\":\"https://x/p.png\"},"
+            "{\"id\":\"st_2\",\"type\":\"movie\",\"name\":\"Not TV\"},{\"name\":\"no id\"}]}",
+            "cat", "tv", ch, n));
+    CHECK_EQ(n, 3);
+    CHECK_EQ(ch.size(), (size_t) 1);
+    if (ch.size() == 1) {
+        CHECK(ch[0].name == "NBC Miami" && ch[0].categoryId == "cat");
+        CHECK_EQ(ch[0].cmd, std::string("stremio-live\ttv\tst_1"));
+    }
+    std::vector<iptv::Category> cats;
+    std::vector<iptv::LiveChannel> back;
+    CHECK(stremio::decodeLive(stremio::encodeLive({{"cat", "USA", ""}}, ch), cats, back));
+    CHECK_EQ(cats.size(), (size_t) 1);
+    CHECK_EQ(back.size(), (size_t) 1);
+    if (back.size() == 1) {
+        CHECK(back[0].name == "NBC Miami" && back[0].cmd == ch[0].cmd);
+    }
 }

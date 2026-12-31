@@ -37,6 +37,8 @@ jobs:
         run: |
           bash scripts/build-ffmpeg-tls.sh --hwdec --hevc-v7 --work-dir="$PWD/build/ffmpeg-v7"
           ln -s "$PWD/build/ffmpeg-v7/prefix" toolchain/ffmpeg-5.0-tls
+      - name: Host regression tests
+        run: bash scripts/test-host.sh
       - name: Release pkg (Lite)
         env:
           V7_BUILD_JOBS: "4"

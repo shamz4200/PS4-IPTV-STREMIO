@@ -25,3 +25,13 @@ Player only: no channels, subscriptions, accounts or content included. Add your 
 
 © Shamz / Aura Farm Entertainment 😶‍🌫️
 ​‌​‌​​‌‌​‌​​‌​​​​‌​​​​​‌​‌​​‌‌​‌​‌​‌‌​‌​​​‌‌‌​​​​​‌‌‌​​​​​‌‌‌​​​​‌‌‌‌‌​​​‌​‌​​​​​‌​‌​​‌‌​‌​‌‌​​‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌‌​‌​​‌‌‌‌​‌​​‌‌​​​‌​‌​‌​‌​‌​‌​‌​​​‌​​​‌​‌​​‌​‌‌​‌​‌​​​​‌‌​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌​‌​‌​​‌‌​‌​‌​​​​​‌​‌‌‌‌‌​​​‌​​​​​‌​‌​‌​‌​‌​‌​‌​​‌​​‌​​​​​‌​​‌​‌‌​‌​‌​​​‌‌​​‌​​​​​‌​‌​‌​​‌​​‌​​‌‌​‌​‌‌‌‌‌​​​‌​‌​‌‌​​​‌‌​‌‌‌​​‌​‌‌​‌​​‌‌​​​‌​​‌​‌‌‌​​​‌‌​​‌​​​‌​‌‌‌​​​‌‌​​‌‌
+
+## Legal framework and preservation charter
+
+- [Private Preservation Charter](docs/legal/PRIVATE-PRESERVATION-CHARTER.md)
+- [Legal Framework: Community Backups](docs/legal/LEGAL-FRAMEWORK-COMMUNITY-BACKUPS.md)
+- [GNU General Public License v3.0](docs/legal/GPL-3.0.txt)
+
+The scope is narrow and exact: a lawful owner or lawful user making a necessary personal or archival backup of a computer program they are entitled to use; genuine transfer of a particular lawfully acquired copy or a qualifying perpetual software licence under first-sale or exhaustion principles; and use, modification, copying and redistribution of software actually covered by GPLv3, under GPLv3 terms. These documents create no immunity. Private, non-commercial membership does not by itself create copyright permission, and personal backup rights do not authorise redistribution of third-party commercial games.
+
+This repository's existing GPL-3.0-or-later licence (see [LICENSE](LICENSE)) and the notices in [NOTICE](NOTICE) are unchanged.

@@ -1,4 +1,4 @@
-// The V7 Player brand artwork as coloured triangles (host-testable: no renderer, no textures).
+// The ShamzTV brand artwork as coloured triangles (host-testable: no renderer, no textures).
 //
 // One description, three uses:
 //   - the in-app loading screen (ui/splash.h): drawn with the accent the user chose (Settings > Appearance),
@@ -105,7 +105,7 @@ namespace brandart {
         constexpr int SIZE = 512;
         constexpr float LOGO_H = 200.0f;                    // monogram height (370 px wide)
         void frame(Mesh &out, const Colors &c);
-        // NG25: V7 Player Premium's icon: the same picture in champagne gold, with a short gold rule under the
+        // NG25: ShamzTV Premium's icon: the same picture in champagne gold, with a short gold rule under the
         // monogram (Lite keeps frame() with V7 White)
         void premiumFrame(Mesh &out);
         Colors premiumColors();

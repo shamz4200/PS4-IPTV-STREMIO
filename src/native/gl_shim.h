@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// V7 native video path: the OpenGL ES 2 functions V7 Player and libcross2d call, without Piglet. Drawing becomes
+// V7 native video path: the OpenGL ES 2 functions ShamzTV and libcross2d call, without Piglet. Drawing becomes
 // primitives of one UiScene (ui_raster.h), textures live in memory the GPU reads. Only what the app uses exists: one
 // vertex layout through attributes 0 (position), 1 (colour) and 2 (texture coordinates), the uniform MVPMatrix, the
 // blending SRC_ALPHA / ONE_MINUS_SRC_ALPHA, RGBA and RGB565 textures. The main thread only, as with Piglet.

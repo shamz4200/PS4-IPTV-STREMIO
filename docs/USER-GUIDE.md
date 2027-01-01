@@ -1,4 +1,4 @@
-# V7 Player 1.2 user guide
+# ShamzTV 1.2 user guide
 
 The details behind the [README](../README.md). For what changed in this release and how it was tested, see the
 [1.2.0 release notes](releases/v1.2.0.md); earlier: [1.1.1](releases/v1.1.1.md), [1.1.0](releases/v1.1.0.md).
@@ -13,7 +13,7 @@ The details behind the [README](../README.md). For what changed in this release 
 
 ## Lite and Premium
 
-| | **V7 Player Lite** | **V7 Player Premium** |
+| | **ShamzTV** | **ShamzTV Premium** |
 |---|---|---|
 | Where | [GitHub Releases](https://github.com/realityofai32-stack/PS4-IPTV-STREMIO/releases/latest) | [Patreon](https://www.patreon.com/V7Player/posts/v7-player-178023646), one-time purchase |
 | Every source, Live TV, movies, series, Stremio, torrents, downloads, Local Media, network shares | ✓ | ✓ |
@@ -38,14 +38,14 @@ You need a PS4 that can install homebrew packages (for example with GoldHEN) and
    [Releases](https://github.com/realityofai32-stack/PS4-IPTV-STREMIO/releases/latest). Check it against
    `SHA256SUMS` if you like.
 2. Copy it to the USB drive and install it with your homebrew package installer.
-3. Start **V7 Player Lite** and choose **Add Source**, or **Local Media** to play files on the console.
+3. Start **ShamzTV** and choose **Add Source**, or **Local Media** to play files on the console.
 
 **Updating** from any earlier version: install the new package over the old one. Your sources,
 accounts, settings, favorites, history, Continue Watching, playlists and downloads are kept. A few settings that
 1.1.0 and later no longer show (see the release notes) take their fixed values.
 
 **Premium:** install `V7-Player-Premium-1.2.0.pkg` from Patreon the same way. It appears as a second application,
-**V7 Player Premium**, and finds the sources and settings you already have. It installs over any earlier Premium. You can
+**ShamzTV Premium**, and finds the sources and settings you already have. It installs over any earlier Premium. You can
 keep or delete Lite.
 
 The application stores its data in `/data/PS4IPTV/`. Source details stay on the console.
@@ -77,12 +77,12 @@ are (direct play, no server transcoding); resume positions and progress are shar
 there, with nothing to type on the console (e-mail and password work too). Your account's add-ons, library and
 Continue Watching come with you, and what you watch on the console is saved to your account; you stay signed in until
 you sign out. With Stremio Premium, the catalog order, hidden catalogs and catalog names you set in Stremio are used
-for Movies and Series (V7 Player only reads them). The account is synced at every start and at sign-in (add-ons and
+for Movies and Series (ShamzTV only reads them). The account is synced at every start and at sign-in (add-ons and
 their settings, catalog order, library, watched items and progress); without internet the data saved on the console
 is used, and the next start syncs again. Without an account, V7
 Player starts with Cinemeta and OpenSubtitles, and you can add add-ons by the address of their `manifest.json`. All
 add-ons work together as one source: catalogs, details, seasons and episodes, streams, search and subtitles. HTTP(S)
-streams and **torrents** play; YouTube, external-link, Usenet and archive streams do not. V7 Player does not include
+streams and **torrents** play; YouTube, external-link, Usenet and archive streams do not. ShamzTV does not include
 or recommend any add-on ([what is supported](ng27/STREMIO-AUDIT.md), [the account](ng27fix1/STREMIO.md)).
 
 **Choosing a stream.** Every add-on that offers streams for the title is asked, and the list fills in as they answer.
@@ -104,9 +104,9 @@ and direct links (debrid add-ons, media servers, plain files). Adaptive streams 
 of a direct link is never written to the console: when a download continues later, V7 asks the add-on for a new one. Some
 add-ons answer a stream that is not ready with a short notice video; V7 recognises it and does not keep it as the film.
 
-Torrents use V7 Player's own BitTorrent engine (libtorrent), so no paid service is needed; debrid add-ons work as
+Torrents use ShamzTV's own BitTorrent engine (libtorrent), so no paid service is needed; debrid add-ons work as
 well. A torrent starts playing long before it is complete, can be downloaded for offline viewing, and season packs
-play the right episode. Before anything is shared, V7 Player explains peer-to-peer sharing (peers see the console's IP
+play the right episode. Before anything is shared, ShamzTV explains peer-to-peer sharing (peers see the console's IP
 address) and asks for your consent. Uploading is limited and stops with playback or the download. *Settings › Storage*
 has *Torrents* (turn it off to withdraw your consent) and *Clear torrent storage* (torrent parts are kept on the
 console, up to 8 GB). Only play, download and share what you have the right to.
@@ -178,10 +178,10 @@ Page Down = L2 / R2.
 
 - A PS4, PS4 Slim or PS4 Pro that can install homebrew packages (for example with GoldHEN).
 - A USB drive formatted exFAT or FAT32 to install the package.
-- At its first start V7 Player checks the console's graphics processor and uses every part that passes; the result
+- At its first start ShamzTV checks the console's graphics processor and uses every part that passes; the result
   is in *Settings › About › Graphics processor*. There is nothing to set up.
 
-If V7 Player closes before its first screen, start it once more: it then writes a startup report to
+If ShamzTV closes before its first screen, start it once more: it then writes a startup report to
 `/data/PS4IPTV/reports/` and to a plugged-in USB drive. Attach it to a bug report (see Support).
 
 ## Good to know
@@ -221,7 +221,7 @@ Step-by-step build instructions for both editions: [BUILDING.md](ng25/BUILDING.m
 
 ## License
 
-V7 Player is free software. Its own code is under the **GNU General Public License v3.0 or later**; a few included
+ShamzTV is free software. Its own code is under the **GNU General Public License v3.0 or later**; a few included
 parts are GPL-3.0-only, so the released packages (Lite and Premium) as a whole are under the GNU GPL version 3. See
 [LICENSE](../LICENSE) and [NOTICE](../NOTICE) for license and third-party attribution details.
 

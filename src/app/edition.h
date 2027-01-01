@@ -1,4 +1,4 @@
-// NG25: V7 Player Lite and V7 Player Premium, one codebase (docs/ng25/EDITIONS.md).
+// NG25: ShamzTV and ShamzTV Premium, one codebase (docs/ng25/EDITIONS.md).
 //
 // The edition is chosen when the package is built (CMake V7_EDITION=lite|premium -> V7_EDITION_PREMIUM=0|1); there is
 // no licence check, account or online activation. Both editions are the same program, with the same core (IPTV,

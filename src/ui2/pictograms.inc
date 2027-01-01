@@ -1,4 +1,4 @@
-            // V7's icons: cases of Pictogram's switch (ui/pictogram.cpp)
+            // ShamzTV's icons: cases of Pictogram's switch (ui/pictogram.cpp)
             case Pict::Source:
                 polyline({at(2, 8), at(12, 3), at(22, 8), at(12, 13)}, true);
                 polyline({at(2, 13), at(12, 18), at(22, 13)});

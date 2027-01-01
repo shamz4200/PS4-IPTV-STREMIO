@@ -1,8 +1,8 @@
 /* The C interface between FFmpeg's "h264_ps4" decoder (libavcodec/ps4dec.c, added to the FFmpeg build by
- * scripts/build-ffmpeg-tls.sh --hwdec) and V7 Player's PS4 hardware decoder broker (src/player/hwdec/).
+ * scripts/build-ffmpeg-tls.sh --hwdec) and ShamzTV's PS4 hardware decoder broker (src/player/hwdec/).
  *
  * FFmpeg only moves packets and frames: every native call, the stream checks, the memory, the timestamps and the copy
- * into FFmpeg's frame live in V7 Player (host-testable). The application defines these functions; the FFmpeg side
+ * into FFmpeg's frame live in ShamzTV (host-testable). The application defines these functions; the FFmpeg side
  * declares them weak, so a build without them fails to open the decoder (mpv then decodes in software).
  *
  * Experimental, used only when Settings > Playback > Hardware decoding is on (mpv hwdec=ps4). This file is copied

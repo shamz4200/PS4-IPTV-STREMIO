@@ -1,4 +1,4 @@
-# V7 Player (formerly V7 IPTV, PS4 IPTV) - production application (title IPTV00002).
+# ShamzTV (formerly V7 IPTV, PS4 IPTV) - production application (title IPTV00002).
 #
 # Playback foundation (Milestone B+): the pPlay stack proven on hardware in Phase 2 - libmpv 0.34.1,
 # FFmpeg 5.0, SDL2 2.0.18 PS4 port, libcross2d - found and linked exactly like upstream pPlay.
@@ -16,7 +16,7 @@ endif ()
 # Settings, Diagnostics, log), the User-Agent, and the PS4 APP_VER / VERSION of param.sfo ("XX.YY": MAJOR as two
 # digits, then MINOR and PATCH as one digit each: 0.3.0 -> 00.30, 0.4.0 -> 00.40, 1.2.3 -> 01.23). APP_VER must
 # grow with every release (the console refuses to install an older APP_VER over a newer one).
-set(APP_VERSION "1.2.5")
+set(APP_VERSION "1.2.6")
 set(PS4IPTV_CHECKPOINT "" CACHE STRING "Unique identifier of an isolated player checkpoint")
 set(PS4IPTV_CHECKPOINT_VERSION "" CACHE STRING "Application version of the checkpoint")
 if (PS4IPTV_CHECKPOINT)
@@ -42,7 +42,7 @@ app_pkg_version("${APP_VERSION}" APP_PKG_VERSION)   # 0.5.0 -> 00.50 (v0.4.0 was
 # earlier release used, so it installs over v0.5.0 and the checkpoints; Premium has its own title, so both can be
 # installed side by side. Both keep their data in /data/PS4IPTV/ (profiles, settings, history and downloads carry over
 # from one to the other). Engineering checkpoints (PS4IPTV_CHECKPOINT) always install as IPTV00002.
-set(V7_EDITION "premium" CACHE STRING "V7 Player edition: lite or premium")
+set(V7_EDITION "premium" CACHE STRING "ShamzTV edition: lite or premium")
 set_property(CACHE V7_EDITION PROPERTY STRINGS lite premium)
 if (NOT V7_EDITION STREQUAL "lite" AND NOT V7_EDITION STREQUAL "premium")
     message(FATAL_ERROR "V7_EDITION must be lite or premium, not '${V7_EDITION}'")
@@ -58,16 +58,16 @@ if (V7_NATIVE AND PS4IPTV_CHECKPOINT)
     set(V7_NATIVE_TEST_TITLE ON)
 endif ()
 if (V7_NATIVE_TEST_TITLE)
-    set(APP_TITLE_ID "VNPL00001")   # beside V7 Player, never over it
-    set(APP_PKG_TITLE "V7 Player Native")
+    set(APP_TITLE_ID "VNPL00001")   # beside ShamzTV, never over it
+    set(APP_PKG_TITLE "ShamzTV Native")
     set(APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon0.png")
 elseif (V7_EDITION STREQUAL "premium" AND NOT PS4IPTV_CHECKPOINT)
-    set(APP_TITLE_ID "IPTV00003")   # V7 Player Premium
-    set(APP_PKG_TITLE "V7 Player Premium")
+    set(APP_TITLE_ID "IPTV00003")   # ShamzTV Premium
+    set(APP_PKG_TITLE "ShamzTV Premium")
     set(APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon0-premium.png")
 else ()
     set(APP_TITLE_ID "IPTV00002")   # unique: not PPLA00001 (pPlay), IPTV00001 (old experiment), IPTT00001 (test)
-    set(APP_PKG_TITLE "Shamz V7 Player Lite")
+    set(APP_PKG_TITLE "ShamzTV")
     set(APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon0.png")
 endif ()
 # The content ID's last part stays the one v0.2.0 was published with (IV0001-IPTV00002_00-IPTV000020002000): the
@@ -158,7 +158,7 @@ foreach (_comp avfilter avcodec avformat avutil swscale swresample)
     set(${_comp}_LIBRARY "${PS4IPTV_FFMPEG_TLS_DIR}/lib/lib${_comp}.a" CACHE FILEPATH "" FORCE)
 endforeach ()
 find_package(ffmpeg COMPONENTS avfilter avcodec avformat avutil swscale swresample)
-# V7 Player 1.0.0: PacBrew's FreeType 2.10.1, FriBidi 1.0.4 and libass 0.14.0 rebuilt from PacBrew's own recipes with
+# ShamzTV 1.0.0: PacBrew's FreeType 2.10.1, FriBidi 1.0.4 and libass 0.14.0 rebuilt from PacBrew's own recipes with
 # four security fixes (scripts/build-media-libs-patched.sh, scripts/media-libs-patches/; same versions and headers).
 # Linked in place of the sysroot's copies: libass by path, FreeType and FriBidi by a library folder searched before
 # the sysroot's (libcross2d and libmpv name them as -lfreetype / -lfribidi)
@@ -208,7 +208,7 @@ list(FILTER APP_SOURCES EXCLUDE REGEX "/platform/sdl_renderer\\.cpp$")
 if (V7_NATIVE)
     list(FILTER APP_SOURCES EXCLUDE REGEX "/native/native_renderer\\.cpp$")   # in libcross2d, above
     list(APPEND APP_SOURCES src/native/heap_ps4.c src/native/player_heap.c)
-    if (NOT V7_NATIVE_TEST_TITLE)   # 1.1.0: a release uses V7 Player's own folder: nothing is copied at its first start
+    if (NOT V7_NATIVE_TEST_TITLE)   # 1.1.0: a release uses ShamzTV's own folder: nothing is copied at its first start
         list(FILTER APP_SOURCES EXCLUDE REGEX "/native/first_start\\.cpp$")
     endif ()
 else ()
@@ -309,7 +309,7 @@ if (PS4IPTV_HWDEC_VALIDATED)
     set_target_properties(${PROJECT_NAME} PROPERTIES C_STANDARD 11)
 endif ()
 if (PS4IPTV_CHECKPOINT)
-    set(APP_PKG_TITLE "V7 Player ${PS4IPTV_CHECKPOINT}")   # (V7_NATIVE: its checkpoint's name says Native)
+    set(APP_PKG_TITLE "ShamzTV ${PS4IPTV_CHECKPOINT}")   # (V7_NATIVE: its checkpoint's name says Native)
 endif ()
 # every abort() leaves a record of where it came from (src/platform/termination.cpp)
 target_link_options(${PROJECT_NAME} PRIVATE "--wrap=abort")

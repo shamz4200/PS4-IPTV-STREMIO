@@ -119,7 +119,7 @@ namespace torrent {
             // all deadline pieces there, no background download): libtorrent would then close its connections to
             // seeds and only reconnect a minute later - playback would stall at the next seek
             p.set_bool(lt::settings_pack::close_redundant_connections, false);
-            p.set_str(lt::settings_pack::user_agent, c.userAgent.empty() ? "V7 Player" : c.userAgent);
+            p.set_str(lt::settings_pack::user_agent, c.userAgent.empty() ? "ShamzTV" : c.userAgent);
             p.set_str(lt::settings_pack::peer_fingerprint, lt::generate_fingerprint("V7", 1, 0, 0));
             if (c.isolated) {
                 p.set_bool(lt::settings_pack::allow_multiple_connections_per_ip, true);

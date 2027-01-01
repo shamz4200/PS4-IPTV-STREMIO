@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NG25: the Corresponding Source of a V7 Player release (GPL-3.0 section 1 and 6), one archive published next to the
+# NG25: the Corresponding Source of a ShamzTV release (GPL-3.0 section 1 and 6), one archive published next to the
 # packages (docs/SOURCE.txt, docs/ng25/LICENSING.md):
 #   v7-player/          this repository's working tree as built (tracked and new files; git-ignored build output,
 #                       toolchains and downloads left out), with BUILD-STATE.txt (commit, changed files). 1.0.0
@@ -79,7 +79,7 @@ for n in names:
 print(f'v7-player: {copied} files')
 PY
 {
-    echo "V7 Player $version source, made $(date -u +%Y-%m-%dT%H:%MZ)"
+    echo "ShamzTV $version source, made $(date -u +%Y-%m-%dT%H:%MZ)"
     echo "commit $(git -C "$repo" rev-parse HEAD) on $(git -C "$repo" rev-parse --abbrev-ref HEAD)"
     echo "working tree changes against that commit (included as they are):"
     git -C "$repo" status --porcelain --untracked-files=all | python3 -I -c '
@@ -158,7 +158,7 @@ else
 fi
 
 cat > "$root/README.txt" <<EOF
-V7 Player $version - Corresponding Source (both editions, Lite and Premium, are built from it)
+ShamzTV $version - Corresponding Source (both editions, Lite and Premium, are built from it)
 
 v7-player/     the program, its build scripts, its patches to mpv, FFmpeg and libtorrent, and its tests
                (build: v7-player/docs/ng25/BUILDING.md; the editions: v7-player/docs/ng25/EDITIONS.md)

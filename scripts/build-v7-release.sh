@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# NG25: builds the two consumer packages of one V7 Player release from the same sources (docs/ng25/EDITIONS.md):
-#   V7-Player-Lite-<version>.pkg      title IPTV00002 (installs over v0.5.0 and the engineering checkpoints)
+# NG25: builds the two consumer packages of one ShamzTV release from the same sources (docs/ng25/EDITIONS.md):
+#   ShamzTV-<version>.pkg             title IPTV00002 (installs over v0.5.0 and the engineering checkpoints)
 #   V7-Player-Premium-<version>.pkg   title IPTV00003 (its own title: installs beside Lite)
 # 1.1.0: both use the engine the console Validation measured last (the NATIVE6 checkpoint, docs/v7-native/NATIVE6.md):
 # the native video path (V7_NATIVE: category "gd", 4608 MiB of direct memory, the editions' own titles and data
@@ -74,7 +74,7 @@ for edition in "${editions[@]}"; do
         grep -q "toolchain/media-libs-ps4/prefix/lib/$lib(" "$build/ps4iptv.map" || { echo "$lib: patched copy not linked" >&2; exit 1; }
         ! grep -q "openorbis/usr/lib/$lib(" "$build/ps4iptv.map" || { echo "$lib: the sysroot's copy is linked" >&2; exit 1; }
     done
-    pkg="$out/packages/V7-Player-$name-$version.pkg"
+    pkg="$out/packages/$([[ "$edition" == lite ]] && echo "ShamzTV-$version.pkg" || echo "V7-Player-$name-$version.pkg")"
     cp "$build/IV0001-${title_id}_00-${title_id}0002000.pkg" "$pkg"
     python3 -I "$repo/tests/v7-ng25/verify_release.py" "$edition" "$edition_id" "$version" "$build" "$pkg" "$out/verify-$edition"
 done

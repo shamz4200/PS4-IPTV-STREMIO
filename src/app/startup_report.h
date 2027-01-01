@@ -2,8 +2,8 @@
 //
 // When the previous start of this build stopped before its first frame, the next start writes one plain text file,
 // before the stage that failed runs again:
-//   <data>reports/V7-Player-Startup-Report-<build>-<n>.txt    always (GoldHEN FTP: /user/data/PS4IPTV/reports/)
-//   <usb root>V7-Player-Startup-Report-<build>-<n>.txt         on every USB drive plugged in (an app that never opens
+//   <data>reports/ShamzTV-Startup-Report-<build>-<n>.txt    always (GoldHEN FTP: /user/data/PS4IPTV/reports/)
+//   <usb root>ShamzTV-Startup-Report-<build>-<n>.txt         on every USB drive plugged in (an app that never opens
 //                                                               cannot be asked for its Diagnostics export)
 // n = the failed starts in a row; at most MAX_REPORTS per build, so a console that keeps failing does not fill a drive.
 // Only new files are created (durable::createNew): nothing on the drive is replaced or removed.
@@ -43,7 +43,7 @@ namespace startupreport {
     std::string compose(const Facts &f, const startup::Verdict &v, const std::string &stateText,
                         const std::string &previousLog);
 
-    // "V7-Player-Startup-Report-<build>-<n>.txt" (the build's characters outside [A-Za-z0-9._-] become '-')
+    // "ShamzTV-Startup-Report-<build>-<n>.txt" (the build's characters outside [A-Za-z0-9._-] become '-')
     std::string fileName(const std::string &build, int failedStarts);
 
     struct Written {

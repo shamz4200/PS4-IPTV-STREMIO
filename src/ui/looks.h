@@ -1,4 +1,4 @@
-// The themes of V7 Player (Settings > Appearance > Theme): a whole look each - the ground, every surface on it, the text,
+// The themes of ShamzTV (Settings > Appearance > Theme): a whole look each - the ground, every surface on it, the text,
 // the focused plate, the accent with its light, the letters' tiles and how round the corners are. The first is V7's own
 // (ui/palette.h, unchanged); a saved name this build does not know falls back to it.
 //

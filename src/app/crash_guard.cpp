@@ -75,7 +75,7 @@ namespace crashguard {
     }
 
     std::string previousTrace(const std::string &build, unsigned current, const std::string *names, size_t count) {
-        const std::string head = "V7-Player-" + build + "-lifecycle-run";
+        const std::string head = "ShamzTV-" + build + "-lifecycle-run";
         unsigned best = 0;
         std::string found;
         for (size_t i = 0; i < count; i++) {

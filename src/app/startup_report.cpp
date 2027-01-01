@@ -17,7 +17,7 @@ namespace startupreport {
     std::string compose(const Facts &f, const startup::Verdict &v, const std::string &stateText,
                         const std::string &previousLog) {
         std::string s;
-        s += "V7 Player startup report\n";
+        s += "ShamzTV startup report\n";
         s += "========================\n";
         s += "The previous start of this build stopped before V7's first screen. This file was written by the next\n";
         s += "start, before it tried again. It holds no account, address or password: the log below was redacted\n";
@@ -50,7 +50,7 @@ namespace startupreport {
                             || c == '-' || c == '_';
             b += ok ? c : '-';
         }
-        return "V7-Player-Startup-Report-" + b + "-" + std::to_string(failedStarts) + ".txt";
+        return "ShamzTV-Startup-Report-" + b + "-" + std::to_string(failedStarts) + ".txt";
     }
 
     Written write(const std::string &dataDir, const std::vector<std::string> &usbRoots, const std::string &name,

@@ -1,4 +1,4 @@
-// V7 Player design-system components, built on libcross2d shapes and ui::Label like ui/widgets.h:
+// ShamzTV design-system components, built on libcross2d shapes and ui::Label like ui/widgets.h:
 //   BrandMark           the V7 monogram (vector, any size)
 //   ProgressBar         thin rounded track + accent fill
 //   EmptyState          short title + one-line explanation (+ optional action hint), centred or left-aligned
@@ -35,7 +35,7 @@ namespace ui {
         return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
     }
 
-    // The V7 monogram (V7 Player): the same geometry and accent gradient as the loading screen and the package icon
+    // The V7 monogram (ShamzTV): the same geometry and accent gradient as the loading screen and the package icon
     // (ui/brand_art.h), with soft edges; `height` is the drawn height, the width is height * ASPECT.
     class BrandMark : public c2d::RectangleShape {
     public:

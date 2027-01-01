@@ -1,4 +1,4 @@
-// Settings > Appearance > Theme: every theme of V7 Player (ui/looks.h) with a page of the app drawn in it.
+// Settings > Appearance > Theme: every theme of ShamzTV (ui/looks.h) with a page of the app drawn in it.
 //
 //   Themes
 //   ┌───────────────────────────────┐  Midnight            its name, what it is for, its colours
@@ -578,7 +578,7 @@ namespace {
                 first = wide.empty() ? 0 : i;
             }
             if (seen.empty()) {
-                preview->setTitle("V7 Player", true);   // i18n-exempt: a product name
+                preview->setTitle("ShamzTV", true);   // i18n-exempt: a product name
                 return;
             }
             preview->setTitle(seen[first].title, !wide.empty());

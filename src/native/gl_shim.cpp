@@ -193,7 +193,7 @@ GLenum glGetError(void) {
 
 const GLubyte *glGetString(GLenum name) {
     switch (name) {
-        case GL_VENDOR: return (const GLubyte *) "V7 Player";
+        case GL_VENDOR: return (const GLubyte *) "ShamzTV";
         case GL_RENDERER: return (const GLubyte *) "V7 native (GNM compute)";
         case GL_VERSION: return (const GLubyte *) "OpenGL ES 2.0 (V7 subset)";
         case GL_SHADING_LANGUAGE_VERSION: return (const GLubyte *) "none";

@@ -47,7 +47,7 @@
 
 #ifndef APP_DATA_DIR   // the PC preview build (tests/ui-preview) uses its own folder
 #if V7_NATIVE_TEST_TITLE
-#define APP_DATA_DIR "/data/V7NATIVE/"   // the native test title: never writes to V7 Player's (native/first_start.h)
+#define APP_DATA_DIR "/data/V7NATIVE/"   // the native test title: never writes to ShamzTV's (native/first_start.h)
 #else
 #define APP_DATA_DIR "/data/PS4IPTV/"
 #endif

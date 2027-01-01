@@ -328,7 +328,7 @@ namespace ui2 {
     void Measure::finish() {
         finished = true;
         app.applyInterface();
-        std::string text = diag::format("V7 Player interface measurement%s\nbuild %s, firmware %s, %s, language %s\n",
+        std::string text = diag::format("ShamzTV interface measurement%s\nbuild %s, firmware %s, %s, language %s\n",
                                         cancelled ? " (ended by the viewer)" : "", BUILD_CHECKPOINT_ID,
                                         sysinfo::firmwareVersion().c_str(), sysinfo::proConsole() ? "PS4 Pro" : "base PS4",
                                         i18n::code(i18n::language()));

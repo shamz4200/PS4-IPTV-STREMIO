@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem with V7 Player
+description: Report a reproducible problem with ShamzTV
 title: "[Bug] "
 labels: ["bug"]
 body:
@@ -11,7 +11,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: V7 Player version
+      label: ShamzTV version
       description: You can find this in Settings > About.
       placeholder: e.g. 1.0.0
     validations:
@@ -22,8 +22,8 @@ body:
     attributes:
       label: Edition
       options:
-        - V7 Player Lite
-        - V7 Player Premium
+        - ShamzTV
+        - ShamzTV Premium
     validations:
       required: true
 
@@ -93,7 +93,7 @@ body:
     attributes:
       label: Diagnostics and additional information
       description: |
-        Settings > Advanced > Export diagnostics writes a ZIP to a USB drive; attach it here. It contains this version's logs with passwords, stream addresses, server names and account details removed. If V7 Player closes before its first screen, the logs are in /data/PS4IPTV/logs/ (reachable over FTP). Screenshots help too.
+        Settings > Advanced > Export diagnostics writes a ZIP to a USB drive; attach it here. It contains this version's logs with passwords, stream addresses, server names and account details removed. If ShamzTV closes before its first screen, the logs are in /data/PS4IPTV/logs/ (reachable over FTP). Screenshots help too.
 
   - type: checkboxes
     id: checks

@@ -38,7 +38,7 @@ namespace torrent {
         int maxConnections = 60;
         bool dht = true;                        // never used for private torrents (BEP 27)
         bool keepSharing = false;               // false: a torrent stops uploading when it is closed
-        std::string userAgent;                  // to trackers ("V7 Player/1.0.0")
+        std::string userAgent;                  // to trackers ("ShamzTV/1.0.0")
         // tests: peers given in magnet links (x.pe) only; no DHT bootstrap, no LSD
         bool isolated = false;
         int listenPort = 0;                     // 0: one the system chooses

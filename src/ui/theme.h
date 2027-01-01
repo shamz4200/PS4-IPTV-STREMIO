@@ -1,4 +1,4 @@
-// Visual design tokens of the V7 Player 1920x1080 TV layout: the theme in use (ui/looks.h; V7's own is a neutral black
+// Visual design tokens of the ShamzTV 1920x1080 TV layout: the theme in use (ui/looks.h; V7's own is a neutral black
 // one) with its accent or one the viewer chose.
 //
 // Every screen colour comes from here (tests/host/test_theme.cpp rejects colour literals in screens and

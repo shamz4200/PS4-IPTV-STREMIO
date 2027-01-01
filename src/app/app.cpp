@@ -187,7 +187,7 @@ App::App() : C2DRenderer({theme::SCREEN_W, theme::SCREEN_H}),
               SDL_GetError());
 #endif
         // i18n-exempt-begin: the language setting is not loaded yet; the system notification is English
-        sysinfo::notify("V7 Player could not start its video output. Details: " APP_DATA_DIR "logs/log.txt");
+        sysinfo::notify("ShamzTV could not start its video output. Details: " APP_DATA_DIR "logs/log.txt");
         // i18n-exempt-end
         return;
     }

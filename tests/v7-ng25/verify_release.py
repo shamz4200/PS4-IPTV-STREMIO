@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NG25: verify a V7 Player release package (scripts/build-v7-release.sh) against its staged files and compiler output.
+"""NG25: verify a ShamzTV release package (scripts/build-v7-release.sh) against its staged files and compiler output.
 
 Checks: the PS4 package's integrity and signature (PkgTool), every packaged file byte for byte against the staging
 directory, the title identity of the edition (TITLE, TITLE_ID, CONTENT_ID, APP_VER), its icon, the licence, notices
@@ -25,8 +25,8 @@ _spec.loader.exec_module(vp)
 require, digest, run = vp.require, vp.digest, vp.run
 
 EDITIONS = {
-    "lite": ("Shamz V7 Player Lite", "IPTV00002", "assets/icon0.png"),
-    "premium": ("V7 Player Premium", "IPTV00003", "assets/icon0-premium.png"),
+    "lite": ("ShamzTV", "IPTV00002", "assets/icon0.png"),
+    "premium": ("ShamzTV Premium", "IPTV00003", "assets/icon0-premium.png"),
 }
 
 
@@ -102,11 +102,11 @@ def main():
             "the build machine's folder names are in the executable")
     symbols = run(["nm", "-P", "--defined-only", exe], out / "symbols.txt")
     defined = {parts[0] for line in symbols.splitlines() if len(parts := line.split()) >= 2}
-    # 1.1.0: the native path, in V7 Player's own folder; nothing of the native test title, no Smart Audio Matching
+    # 1.1.0: the native path, in ShamzTV's own folder; nothing of the native test title, no Smart Audio Matching
     require("v7_heap_state" in defined and any(d.startswith("_ZN6native6screen") for d in defined),
             "the native video path is not in the executable")
     require(b"/data/PS4IPTV/\0" in self_bytes and b"/data/PS4IPTV/playlists/\0" in self_bytes,
-            "V7 Player's data folder is not the executable's")
+            "ShamzTV's data folder is not the executable's")
     require(b"V7NATIVE" not in self_bytes and b"VNPL00001" not in self_bytes,
             "the native test title or its folder is in a release package")
     for name, what in (("_ZN6native10firststart", "the test title's first-start copy"),

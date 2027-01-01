@@ -1,4 +1,4 @@
-V7 Player (formerly V7 IPTV, PS4 IPTV)
+ShamzTV (formerly V7 IPTV, PS4 IPTV)
 Copyright (C) 2026 PS4 IPTV contributors
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General
@@ -8,12 +8,12 @@ option) any later version. See LICENSE.
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
-EDITIONS: V7 Player Lite (free) and V7 Player Premium (paid) are built from this same source code
+EDITIONS: ShamzTV (free) and ShamzTV Premium (paid) are built from this same source code
 (docs/ng25/EDITIONS.md). Both are licensed under the GPL as above: whoever receives either package may get its
 complete Corresponding Source at no charge (SOURCE.txt in every package; scripts/make-source-bundle.sh), and may
 copy, change and share it under the GPL's terms.
 
-V7 Player does not provide, host or link to any content: no channels, movies, series, accounts or playlists.
+ShamzTV does not provide, host or link to any content: no channels, movies, series, accounts or playlists.
 It is a client for Xtream Codes compatible services, M3U / M3U8 playlists, Stalker / MAG portals, Jellyfin / Emby
 servers and Stremio add-ons the user is entitled to access. It does not search for, list or index torrents: a torrent
 plays or downloads only when an add-on the user installed offers it, after the user has accepted the peer-to-peer
@@ -37,7 +37,7 @@ libcross2d                  Copyright (C) Cpasjuste                      GPL-3.0
   https://github.com/Cpasjuste/libcross2d (as pinned by pPlay)
   Includes stb_image 2.23 / stb_image_write 1.13 (Sean Barrett, public domain or MIT). Since 1.0.0 the build
   compiles libcross2d against stb_image 2.34 from third_party/stb instead (public domain or MIT; one upstream change
-  reverted, third_party/stb/README.V7.txt), which V7 Player also uses to decode posters and channel logos.
+  reverted, third_party/stb/README.V7.txt), which ShamzTV also uses to decode posters and channel logos.
 
 Themes (src/ui/looks.h): the accents and lights of four of them are colours of these open palettes:
 
@@ -61,8 +61,8 @@ shadPS4                     Copyright 2024-2026 shadPS4 Emulator Project GPL-2.0
   src/core/libraries/videodec/videodec2.h (https://github.com/shadps4-emu/shadPS4). The numbers of the 8 channel sound
   formats that src/platform/audio_probe.cpp tries are those of its src/core/libraries/audio/audioout.h (no code).
   The FFmpeg decoder wrapper scripts/ffmpeg-hwdec/ps4dec.c (h264_ps4) is this project's own code, added to FFmpeg 5.0
-  by scripts/build-ffmpeg-tls.sh --hwdec (the resulting FFmpeg build is GPL-3.0, as V7 Player).
-V7 Player's video filter scripts/ffmpeg-filters/vf_v7video.c ("v7video") and its processing code src/player/enhance/ are
+  by scripts/build-ffmpeg-tls.sh --hwdec (the resulting FFmpeg build is GPL-3.0, as ShamzTV).
+ShamzTV's video filter scripts/ffmpeg-filters/vf_v7video.c ("v7video") and its processing code src/player/enhance/ are
   this project's own code, GPL-3.0-or-later. scripts/build-ffmpeg-tls.sh adds the filter to both FFmpeg builds, so both
   are GPL-3.0-or-later as a whole; FFmpeg's own code keeps its LGPL license. The motion search, the interpolation and
   the filters contain no third-party code (FFmpeg's minterpolate was only compared with on the PC, as a program).
@@ -115,7 +115,7 @@ libwebp 1.6.0 (decoder)     Google Inc. and the WebM project authors     BSD-3-C
 Linked from PacBrew PS4 portlibs (https://github.com/PacBrew/pacbrew-packages):
 
 mpv 0.34.1 + PS4 patch      mpv developers, Cpasjuste                    GPL-2.0-or-later (built as GPL)
-  V7 Player replaces four objects of PacBrew's libmpv.a, each compiled from the mpv 0.34.1 source:
+  ShamzTV replaces four objects of PacBrew's libmpv.a, each compiled from the mpv 0.34.1 source:
   sub/sd_lavc.c with scripts/mpv-ps4/sd_lavc-layers.patch (NG19: picture subtitles handed to the renderer as
   text-style layers, src/player/subtitle_layers.cpp), common/msg.c as mpv ships it (NG20: without PacBrew's
   msg-pacbrew.patch, so messages reach the client), sub/sd_ass.c with scripts/mpv-ps4/sd_ass-v7.patch (NG22: lines

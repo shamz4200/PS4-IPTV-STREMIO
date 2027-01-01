@@ -1,4 +1,4 @@
-// V7 Player (title IPTV00002) - entry point.
+// ShamzTV (title IPTV00002) - entry point.
 // Start/exit sequence follows pPlay's main(): network module, renderer, loop, sceSystemServiceLoadExec("exit").
 
 #include <SDL2/SDL.h>
@@ -49,7 +49,7 @@ int main() {
 #endif
     exitflow::initialize(APP_DATA_DIR "logs", BUILD_CHECKPOINT_ID);
     diag::FileStatus fs = diag::fileStatus();
-    LOG_I("app", "V7 Player %s v%s starting (%s, checkpoint %s, PKG %s, title %s, build %s, git %s, %s)",
+    LOG_I("app", "ShamzTV %s v%s starting (%s, checkpoint %s, PKG %s, title %s, build %s, git %s, %s)",
           edition::name(), APP_VERSION, v7_edition_tag, BUILD_CHECKPOINT_ID, BUILD_PACKAGE_VERSION, APP_TITLE_ID, BUILD_DATE, BUILD_GIT_HASH, BUILD_TYPE);
     if (!fs.ok) {
         LOG_E("storage", "log file %s not writable: %s", fs.path.c_str(), fs.detail.c_str());
@@ -63,7 +63,7 @@ int main() {
         native::screen::readable(heap.base, heap.bytes);
     }
 #if V7_NATIVE_TEST_TITLE
-    LOG_I("native", "first start: %s, %d files copied from V7 Player's folder, %d not copied",
+    LOG_I("native", "first start: %s, %d files copied from ShamzTV's folder, %d not copied",
           imported.tried ? "yes" : "no", imported.copied, imported.failed);
 #endif
 #endif

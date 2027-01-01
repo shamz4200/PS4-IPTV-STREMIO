@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V7 Player 1.0.0: the publishable kits of one release, from scripts/build-v7-release.sh's output and
+# ShamzTV 1.0.0: the publishable kits of one release, from scripts/build-v7-release.sh's output and
 # scripts/make-source-bundle.sh's archive (docs/release-1.0.0/MAINTENANCE.md, PUBLISH.md):
 #   github-release-<v>/    V7-Player-Lite-<v>.pkg, V7-Player-<v>-source.tar.xz, SHA256SUMS, RELEASE-NOTES.md (from
 #                          docs/releases/v<v>.md, links made absolute for the release page). Never a Premium file.

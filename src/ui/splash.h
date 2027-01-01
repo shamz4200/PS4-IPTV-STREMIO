@@ -1,4 +1,4 @@
-// The loading screen (V7 Player): ui/brand_art.h's artwork - dark page, the V7 monogram, flowing light, loading
+// The loading screen (ShamzTV): ui/brand_art.h's artwork - dark page, the V7 monogram, flowing light, loading
 // dots - drawn with the accent of Settings > Appearance (V7 Blue until one is chosen). No ring around the monogram,
 // no text, no images.
 //

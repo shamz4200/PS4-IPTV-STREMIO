@@ -1,4 +1,4 @@
-/* NG20-FIX1: what FFmpeg's "v7colour" filter (scripts/ffmpeg-filters/vf_v7colour.c) asks of V7 Player. C, no FFmpeg
+/* NG20-FIX1: what FFmpeg's "v7colour" filter (scripts/ffmpeg-filters/vf_v7colour.c) asks of ShamzTV. C, no FFmpeg
  * types: the filter is compiled into FFmpeg, the answers are in the application (colour_bridge.cpp). An application
  * without them (FFmpeg's own tools) leaves the functions unset: the filter then only describes the pictures as BT.709
  * SDR (as NG20's Approx). */

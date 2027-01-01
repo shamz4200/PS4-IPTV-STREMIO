@@ -33,8 +33,8 @@ TEST(startup_report_only_after_a_failed_start_of_this_build) {
         v.sameBuild = true;
         CHECK(!wanted(v));
     }
-    CHECK(fileName("1.0.0-NEXT1-abc", 2) == "V7-Player-Startup-Report-1.0.0-NEXT1-abc-2.txt");
-    CHECK(fileName("a/b\\c d", 1) == "V7-Player-Startup-Report-a-b-c-d-1.txt");
+    CHECK(fileName("1.0.0-NEXT1-abc", 2) == "ShamzTV-Startup-Report-1.0.0-NEXT1-abc-2.txt");
+    CHECK(fileName("a/b\\c d", 1) == "ShamzTV-Startup-Report-a-b-c-d-1.txt");
 }
 
 TEST(startup_report_holds_no_address) {

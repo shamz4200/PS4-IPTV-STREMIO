@@ -7,7 +7,7 @@
  *     same sizes (checked with static_assert), used on a console by XCloud4;
  *   - shadPS4 src/core/libraries/videodec/videodec2.h (GPL-2.0-or-later, Copyright 2024-2026 shadPS4 Emulator
  *     Project): OrbisVideodec2AvcPictureInfo (0x78 bytes) and the function signatures.
- * V7 Player is GPL-3.0-or-later; see NOTICE. */
+ * ShamzTV is GPL-3.0-or-later; see NOTICE. */
 
 #ifndef PS4IPTV_PLAYER_HWDEC_VIDEODEC2_ABI_H
 #define PS4IPTV_PLAYER_HWDEC_VIDEODEC2_ABI_H

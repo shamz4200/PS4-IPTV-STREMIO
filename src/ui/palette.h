@@ -1,4 +1,4 @@
-// The V7 Player colour palette: a neutral black / charcoal base (no navy cast), white and neutral-grey text, and one
+// The ShamzTV colour palette: a neutral black / charcoal base (no navy cast), white and neutral-grey text, and one
 // accent the user chooses from a curated set (Settings > Appearance > Accent color). The base never changes with
 // the accent: only the accent tokens (and the barely tinted focus surfaces derived from it) do. Host-testable: tests/host/test_theme.cpp
 // checks text contrast on every surface for every accent preset.

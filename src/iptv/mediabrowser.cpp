@@ -172,7 +172,7 @@ namespace mediabrowser {
     }
 
     std::vector<std::string> headers(const std::string &device, const std::string &appVersion, const std::string &token) {
-        std::string auth = "MediaBrowser Client=\"V7 Player\", Device=\"PlayStation 4\", DeviceId=\"" + headerValue(device)
+        std::string auth = "MediaBrowser Client=\"ShamzTV\", Device=\"PlayStation 4\", DeviceId=\"" + headerValue(device)
                            + "\", Version=\"" + headerValue(appVersion) + "\"";
         if (!token.empty()) {
             auth += ", Token=\"" + headerValue(token) + "\"";

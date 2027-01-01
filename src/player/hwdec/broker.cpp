@@ -868,7 +868,7 @@ namespace hwdec {
             return refuse(Reason::Disabled, reasonText(d.disabledBy));
         }
         if (d.testRan) {
-            return refuse(Reason::Disabled, "the decoder self-test ran in this run: restart V7 Player");
+            return refuse(Reason::Disabled, "the decoder self-test ran in this run: restart ShamzTV");
         }
         Traits t;
         if (!fromExtradata(extradata, extradataSize, t)) {
@@ -1179,7 +1179,7 @@ namespace hwdec {
             return false;
         }
         if (d.created || d.testRan || d.session >= 0 || d.disabled || frame < 0 || frame >= frames) {
-            why = "hardware decoder work already happened in this run: restart V7 Player, then run the test first";
+            why = "hardware decoder work already happened in this run: restart ShamzTV, then run the test first";
             return false;
         }
         d.shape = shape;

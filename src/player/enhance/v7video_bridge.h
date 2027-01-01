@@ -1,5 +1,5 @@
-/* The C interface between FFmpeg's "v7video" filter (libavfilter/vf_v7video.c, added to V7 Player's FFmpeg build by
- * scripts/build-ffmpeg-tls.sh) and V7 Player's video processing (src/player/enhance/).
+/* The C interface between FFmpeg's "v7video" filter (libavfilter/vf_v7video.c, added to ShamzTV's FFmpeg build by
+ * scripts/build-ffmpeg-tls.sh) and ShamzTV's video processing (src/player/enhance/).
  *
  * FFmpeg only moves frames here. The application defines these functions; the filter declares them weak and passes
  * every frame through untouched without them. All calls for one session come from one thread at a time (mpv's), and

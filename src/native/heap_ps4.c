@@ -7,7 +7,7 @@
  * That is where every gd program of NEXT3, NEXT4 and NATIVE1 ended (docs/v7-native/NATIVE1-CONSOLE-RESULTS.md).
  *
  * This object defines every symbol of malloc.lo, so the linker never takes that one. Same allocator behind it
- * (libSceLibcInternal's mspace, what V7 Player has always run on), other memory under it:
+ * (libSceLibcInternal's mspace, what ShamzTV has always run on), other memory under it:
  *   gd  (more than 1 GiB of direct memory): v7_heap_direct_bytes of direct memory (write-back, 2 MiB pages);
  *       when that fails: a smaller flexible mapping (256 to 16 MiB); when that fails: a small static block (enough to write a log)
  *   gde: exactly what malloc.lo does

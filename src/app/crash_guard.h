@@ -71,7 +71,7 @@ namespace crashguard {
     Trace readTrace(const std::string &bytes);
 
     // the file name of the run before `current` in `names` (this build's traces), "" if there is none:
-    // V7-Player-<build>-lifecycle-runNNNNNN.bin
+    // ShamzTV-<build>-lifecycle-runNNNNNN.bin
     std::string previousTrace(const std::string &build, unsigned current, const std::string *names, size_t count);
 
     // what the marker says the work was doing

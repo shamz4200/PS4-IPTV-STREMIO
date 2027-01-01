@@ -1,4 +1,4 @@
-name: Shamz V7 Live TV pkg
+name: ShamzTV pkg
 on:
   workflow_dispatch:
   push:
@@ -50,6 +50,6 @@ jobs:
           cat build/release-shamz/packages/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: shamz-v7-live-tv-pkg
+          name: shamztv-pkg
           path: build/release-shamz/packages/
           if-no-files-found: error

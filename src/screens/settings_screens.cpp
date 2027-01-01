@@ -90,7 +90,7 @@ namespace {
         for (const std::string &h: app.shares().hosts()) hosts.push_back(h);   // the NAS addresses too
         const Settings &set = app.settings().get();
         std::vector<report::File> files;
-        files.push_back({"build.txt", diag::format("V7 Player %s %s, build %s (%s), firmware %s, %s\npicture %d, motion "
+        files.push_back({"build.txt", diag::format("ShamzTV %s %s, build %s (%s), firmware %s, %s\npicture %d, motion "
                                                    "smoothing %d (saved; Lite runs both off), hardware decoding %s, "
                                                    "extended %s, GPU drawing %s (crash guards of build '%s'), language "
                                                    "%s\n", edition::name(), APP_VERSION,
@@ -739,7 +739,7 @@ namespace {
                 SettingItem premium;
                 premium.kind = Kind::Action;
                 premium.caption = tr("edition.premium_title");
-                premium.info = [] { return std::string("V7 Player Premium"); };   // i18n-exempt: a product name
+                premium.info = [] { return std::string("ShamzTV Premium"); };   // i18n-exempt: a product name
                 premium.describe = [] { return tr("edition.premium_desc"); };
                 items.push_back(premium);
                 return;

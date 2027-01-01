@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/pic1.png" alt="PSYOPSOLUTE CINEMA" width="100%"></p>
 
-# Shamz V7 Player Lite 😶‍🌫️
+# ShamzTV 😶‍🌫️
 
 **PSYOPSOLUTE CINEMA** — Shamz edition for jailbroken PS4/PS5.
 
@@ -8,20 +8,18 @@ Live TV separate from Movies, all Stalker categories through Shamz Stalker, Movi
 
 ## Download
 
-Release **v1.2.5-shamz**: `Shamz-V7-Player-Lite-1.2.5-LiveTV.pkg`
+Release **v1.2.6-shamz**: `ShamzTV-1.2.6.pkg`
 
-- Title ID: `IPTV00002` (installs over existing Lite, data preserved)
-- Version: 1.2.5
+- Title ID: `IPTV00002` (installs over 1.2.5, data preserved)
+- Version: 1.2.6
 - Size: 55,836,672 bytes
-- SHA-256: `d94e3914d412db1b129fd191dee65096a4929c44e51dd6057c28c8ec89b98e6f`
+- SHA-256: `2609eb3630ab4b9c157ee430088c4d631fe168cab11d6e4e7607a55d2d7ad61f`
 - Install PS4: copy to exFAT USB, GoldHEN Package Installer.
 - Install PS5: jailbreak payload with PS4 fPKG support loaded, then Debug Settings Package Installer.
 
-## What changed in 1.2.5
+## What changed in 1.2.6
 
-Live TV now has an Options > Stream route picker: Direct, Proxy Cloady, Proxy Railway and other playable routes, including from the failure/reconnect screen, with the route remembered per channel. Movies, Series and TV keep maximum source options; only exact duplicates merge, and source rows show the real route and add-on. English auto subtitles win over Spanish forced/default subtitles when English exists, while manual subtitle choice and Off are preserved. Resume, Start Over, next episode, zap, guide, favourites, splash and icon are preserved.
-
-Confirmed working by $shamz, 2026-12-31 23:21 GMT.
+Renamed to **ShamzTV**. Same Title ID, same data, same behaviour: Live TV Options > Stream route picker (Direct, Proxy Cloady, Proxy Railway and other playable routes, remembered per channel), maximum movie/series/TV source options with only exact duplicates merged, route-first source rows, English-first auto subtitles with manual choice and Off preserved, Resume, Start Over, next episode, zap, guide, favourites, splash and icon preserved.
 
 Player only: no channels, subscriptions, accounts or content included. Add your own lawful sources.
 

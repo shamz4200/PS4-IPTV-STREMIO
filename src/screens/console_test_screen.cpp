@@ -1731,7 +1731,7 @@ namespace {
             changed = true;
             app.setDiagnosticPlayback(true);
             // i18n-exempt-begin: log text
-            say(diag::format("=== console test, V7 Player checkpoint %s (%s), firmware %s, %s", BUILD_CHECKPOINT_ID, BUILD_PACKAGE_VERSION,
+            say(diag::format("=== console test, ShamzTV checkpoint %s (%s), firmware %s, %s", BUILD_CHECKPOINT_ID, BUILD_PACKAGE_VERSION,
                              sysinfo::firmwareVersion().c_str(), sysinfo::proConsole() ? "PS4 Pro" : "base PS4"));
             {
                 // NG26-FIX2: the current product's steps of this scope; historical comparisons apart
@@ -3852,7 +3852,7 @@ namespace {
             }
             for (const std::string &h: app.shares().hosts()) hosts.push_back(h);   // the NAS addresses too
             std::string summary, json = "{\n \"build\": \"" BUILD_CHECKPOINT_ID "\",\n \"version\": \"" BUILD_PACKAGE_VERSION "\",\n";
-            summary += diag::format("V7 Player validation report\nbuild %s (%s), firmware %s, %s, written %s\nmedia: %s, %zu "
+            summary += diag::format("ShamzTV validation report\nbuild %s (%s), firmware %s, %s, written %s\nmedia: %s, %zu "
                                     "missing, %zu wrong size\nsession %s (%s, %s)\n\n", BUILD_CHECKPOINT_ID, BUILD_PACKAGE_VERSION,
                                     sysinfo::firmwareVersion().c_str(), sysinfo::proConsole() ? "PS4 Pro" : "base PS4",
                                     clockx::localTime().c_str(), media.empty() ? "no USB media folder" : bench::media::FOLDER,

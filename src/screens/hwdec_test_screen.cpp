@@ -4,7 +4,7 @@
 // page runs the decoder's native steps one press at a time (hwdec::Broker::testStep): load the library, check its
 // functions, query the memory, allocate it, the compute queue, the decoder, decode one known picture, take it, copy
 // it (compared bit for bit with FFmpeg's decoding), show it, and last the free-memory query FIX1 added. Each step is
-// written to the crash guard's file before it runs, so if V7 Player closes, the next start names that step.
+// written to the crash guard's file before it runs, so if ShamzTV closes, the next start names that step.
 //
 // Three set-ups, each in its own app run: XCloud4's hardware-proven 640x368 decoder, 1080p with the 4 reference
 // frames a level 4.x stream needs, and 1080p as V7 plays (16 reference frames).

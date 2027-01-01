@@ -35,3 +35,7 @@ Player only: no channels, subscriptions, accounts or content included. Add your 
 The scope is narrow and exact: a lawful owner or lawful user making a necessary personal or archival backup of a computer program they are entitled to use; genuine transfer of a particular lawfully acquired copy or a qualifying perpetual software licence under first-sale or exhaustion principles; and use, modification, copying and redistribution of software actually covered by GPLv3, under GPLv3 terms. These documents create no immunity. Private, non-commercial membership does not by itself create copyright permission, and personal backup rights do not authorise redistribution of third-party commercial games.
 
 This repository's existing GPL-3.0-or-later licence (see [LICENSE](LICENSE)) and the notices in [NOTICE](NOTICE) are unchanged.
+
+## Legal framework
+
+Expanded developer-rights and preservation memoranda: [legal framework summary](docs/legal/LEGAL-FRAMEWORK-EXPANDED-MEMORANDA.md), [game preservation memorandum](docs/legal/International_Game_Preservation_Legal_Memorandum.pdf), and [software developer rights memorandum](docs/legal/International_Software_Developer_Rights_and_Digital_Preservation_Memorandum.pdf). Narrow scope: independent software/GPL, qualifying personal backup/interoperability/research/preservation, authorised downloads and genuine transfer; no blanket pooled commercial-game redistribution and no immunity.

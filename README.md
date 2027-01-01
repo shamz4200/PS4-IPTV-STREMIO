@@ -8,18 +8,18 @@ Live TV separate from Movies, all Stalker categories through Shamz Stalker, Movi
 
 ## Download
 
-Release **v1.2.6-shamz**: `ShamzTV-1.2.6.pkg`
+Release **v1.2.7-shamz**: `ShamzTV-1.2.7.pkg`
 
-- Title ID: `IPTV00002` (installs over 1.2.5, data preserved)
-- Version: 1.2.6
-- Size: 55,836,672 bytes
-- SHA-256: `2609eb3630ab4b9c157ee430088c4d631fe168cab11d6e4e7607a55d2d7ad61f`
+- Title ID: `IPTV00002` (installs over 1.2.6, data preserved)
+- Version: 1.2.7
+- Size: 56,885,248 bytes
+- SHA-256: `b114139c45d36ea6df1f46b86f01f9b5a298f1cc959e6acaf38c189d7a135e77`
 - Install PS4: copy to exFAT USB, GoldHEN Package Installer.
 - Install PS5: jailbreak payload with PS4 fPKG support loaded, then Debug Settings Package Installer.
 
-## What changed in 1.2.6
+## What changed in 1.2.7
 
-Renamed to **ShamzTV**. Same Title ID, same data, same behaviour: Live TV Options > Stream route picker (Direct, Proxy Cloady, Proxy Railway and other playable routes, remembered per channel), maximum movie/series/TV source options with only exact duplicates merged, route-first source rows, English-first auto subtitles with manual choice and Off preserved, Resume, Start Over, next episode, zap, guide, favourites, splash and icon preserved.
+New ShamzTV homescreen/start image, remote in his hands visible. Same Title ID, same data, same behaviour: Live TV Options > Stream route picker (Direct, Proxy Cloady, Proxy Railway and other playable routes, remembered per channel), maximum movie/series/TV source options with only exact duplicates merged, route-first source rows, English-first auto subtitles with manual choice and Off preserved, Resume, Start Over, next episode, zap, guide, favourites, splash and icon preserved.
 
 Player only: no channels, subscriptions, accounts or content included. Add your own lawful sources.
 
